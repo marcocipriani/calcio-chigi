@@ -73,6 +73,7 @@ import type { ManagementPerson } from "@/lib/management"
 import { trashPerson } from "@/lib/management-api"
 import type { Injury } from "@/lib/injuries"
 import type { MembershipDocument } from "@/lib/membership-documents"
+import { AVATAR_CACHE_CONTROL, AVATAR_MAX_INPUT_BYTES, shrinkAvatar } from "@/lib/avatar"
 import { supabaseBrowser } from "@/lib/supabaseBrowser"
 
 const NO_DOCUMENTS: MembershipDocument[] = []
@@ -288,22 +289,25 @@ export function PersonDrawer({
       toast.error("Usa un’immagine JPG, PNG o WebP")
       return
     }
-    if (file.size > 2 * 1024 * 1024) {
-      toast.error("L’avatar non può superare 2 MB")
+    if (file.size > AVATAR_MAX_INPUT_BYTES) {
+      toast.error("L’avatar non può superare 15 MB")
+      return
+    }
+    const image = await shrinkAvatar(file).catch(() => null)
+    if (!image) {
+      toast.error("Immagine non leggibile")
       return
     }
 
     setUploading("AVATAR")
-    const extension =
-      file.type === "image/png"
-        ? "png"
-        : file.type === "image/webp"
-          ? "webp"
-          : "jpg"
-    const path = `players/${currentPerson.profileId}.${extension}`
+    const path = `players/${currentPerson.profileId}.jpg`
     const { error: uploadError } = await supabaseBrowser.storage
       .from("avatars")
-      .upload(path, file, { contentType: file.type, upsert: true })
+      .upload(path, image, {
+        contentType: "image/jpeg",
+        upsert: true,
+        cacheControl: AVATAR_CACHE_CONTROL,
+      })
 
     if (uploadError) {
       toast.error("Avatar non caricato", { description: uploadError.message })

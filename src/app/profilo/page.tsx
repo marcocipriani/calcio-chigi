@@ -75,6 +75,7 @@ import {
   type CashRecipient,
   type PaymentSettings,
 } from "@/lib/payments"
+import { AVATAR_CACHE_CONTROL, AVATAR_MAX_INPUT_BYTES, shrinkAvatar } from "@/lib/avatar"
 import { supabaseBrowser as supabase } from "@/lib/supabaseBrowser"
 import type { FullProfile } from "@/lib/types"
 
@@ -315,17 +316,25 @@ export default function ProfilePage() {
       toast.error("Usa un’immagine JPG, PNG o WebP")
       return
     }
-    if (file.size > 2 * 1024 * 1024) {
-      toast.error("L’avatar non può superare 2 MB")
+    if (file.size > AVATAR_MAX_INPUT_BYTES) {
+      toast.error("L’avatar non può superare 15 MB")
+      return
+    }
+    const image = await shrinkAvatar(file).catch(() => null)
+    if (!image) {
+      toast.error("Immagine non leggibile")
       return
     }
 
     setUploadingAvatar(true)
-    const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg"
-    const path = `players/${profile.id}.${extension}`
+    const path = `players/${profile.id}.jpg`
     const { error: uploadError } = await supabase.storage
       .from("avatars")
-      .upload(path, file, { upsert: true, contentType: file.type })
+      .upload(path, image, {
+        upsert: true,
+        contentType: "image/jpeg",
+        cacheControl: AVATAR_CACHE_CONTROL,
+      })
 
     if (uploadError) {
       toast.error(uploadError.message)

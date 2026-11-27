@@ -1,6 +1,6 @@
 begin;
 
-select plan(16);
+select plan(19);
 
 insert into auth.users (id, email, aud, role, created_at, updated_at)
 values
@@ -66,6 +66,27 @@ select throws_ok(
 select lives_ok(
   $$update public.profiles set nome = 'Anna' where id = '10000000-0000-0000-0000-000000000b02'$$,
   'a player still edits their own name'
+);
+select lives_ok(
+  $$update public.profiles
+    set avatar_url = 'https://abcd.supabase.co/storage/v1/object/public/avatars/players/10000000-0000-0000-0000-000000000b02.jpg?v=1764255600000'
+    where id = '10000000-0000-0000-0000-000000000b02'$$,
+  'a player sets their own uploaded avatar'
+);
+select throws_ok(
+  $$update public.profiles set avatar_url = 'https://evil.example/pixel.png'
+    where id = '10000000-0000-0000-0000-000000000b02'$$,
+  'P0001',
+  'avatar_url must point to your own avatar file',
+  'a player cannot point the avatar at an external URL'
+);
+select throws_ok(
+  $$update public.profiles
+    set avatar_url = 'https://abcd.supabase.co/storage/v1/object/public/avatars/players/10000000-0000-0000-0000-000000000b01.jpg'
+    where id = '10000000-0000-0000-0000-000000000b02'$$,
+  'P0001',
+  'avatar_url must point to your own avatar file',
+  'a player cannot reuse someone else''s avatar file'
 );
 
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000b01', true);

@@ -60,7 +60,7 @@ select throws_ok(
   $$update public.profiles set deleted_at = now() - interval '31 days'
     where id = '10000000-0000-0000-0000-000000000b02'$$,
   'P0001',
-  'Only managers can modify protected profile fields',
+  'Solo i manager possono modificare questi dati del profilo',
   'a player cannot put themselves in the trash'
 );
 select lives_ok(
@@ -77,7 +77,7 @@ select throws_ok(
   $$update public.profiles set avatar_url = 'https://evil.example/pixel.png'
     where id = '10000000-0000-0000-0000-000000000b02'$$,
   'P0001',
-  'avatar_url must point to your own avatar file',
+  'L’avatar deve essere un tuo file caricato nell’app',
   'a player cannot point the avatar at an external URL'
 );
 select throws_ok(
@@ -85,7 +85,7 @@ select throws_ok(
     set avatar_url = 'https://abcd.supabase.co/storage/v1/object/public/avatars/players/10000000-0000-0000-0000-000000000b01.jpg'
     where id = '10000000-0000-0000-0000-000000000b02'$$,
   'P0001',
-  'avatar_url must point to your own avatar file',
+  'L’avatar deve essere un tuo file caricato nell’app',
   'a player cannot reuse someone else''s avatar file'
 );
 

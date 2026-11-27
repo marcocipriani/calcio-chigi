@@ -260,7 +260,7 @@ select throws_ok(
     (select id from public.seasons where slug = '2025-2026')
   )$$,
   '42501',
-  'Approved account required',
+  'Serve un account approvato',
   'unlinked account cannot call the player detail RPC'
 );
 select results_eq(
@@ -331,7 +331,7 @@ select throws_ok(
     '10000000-0000-0000-0000-000000000004'
   )$$,
   'P0001',
-  'Account temporarily blocked after rejection',
+  'Account bloccato temporaneamente dopo il rifiuto',
   'rejected email cannot immediately submit another association request'
 );
 reset role;
@@ -433,7 +433,7 @@ select throws_ok(
        set is_manager = true
      where id = '10000000-0000-0000-0000-000000000002'$$,
   'P0001',
-  'Only managers can modify protected profile fields',
+  'Solo i manager possono modificare questi dati del profilo',
   'player cannot escalate manager permission'
 );
 select throws_ok(
@@ -441,7 +441,7 @@ select throws_ok(
        set ruolo = 'PORTIERE'
      where id = '10000000-0000-0000-0000-000000000002'$$,
   'P0001',
-  'Only managers can modify protected profile fields',
+  'Solo i manager possono modificare questi dati del profilo',
   'player cannot change manager-only role'
 );
 select results_eq(
@@ -574,7 +574,7 @@ select throws_ok(
       '{}'
     )$$,
   '40001',
-  'Person changed by another manager',
+  'Persona modificata da un altro manager: ricarica la pagina',
   'stale manager edit is rejected before overwriting newer data'
 );
 select throws_ok(
@@ -595,7 +595,7 @@ select throws_ok(
     where profile.id = '10000000-0000-0000-0000-000000000002'
       and season.slug = '2026-2027'$$,
   '40001',
-  'Person changed by another manager',
+  'Persona modificata da un altro manager: ricarica la pagina',
   'stale private-details version is rejected before overwriting contacts'
 );
 select throws_ok(
@@ -608,7 +608,7 @@ select throws_ok(
       '10000000-0000-0000-0000-000000000001'
     )$$,
   'P0001',
-  'Match stats require a present player',
+  'Le statistiche richiedono un giocatore presente',
   'match stats reject a player without present check-in'
 );
 select lives_ok(
@@ -815,7 +815,7 @@ select throws_ok(
     ]'::jsonb
   )$$,
   'P0001',
-  'U35 quota exceeded: maximum 3 on field and 5 called up',
+  'Quota U35 superata: massimo 3 in campo e 5 convocati',
   'four U35 field players cannot be published'
 );
 select throws_ok(
@@ -836,7 +836,7 @@ select throws_ok(
     ]'::jsonb
   )$$,
   'P0001',
-  'U35 quota exceeded: maximum 3 on field and 5 called up',
+  'Quota U35 superata: massimo 3 in campo e 5 convocati',
   'six U35 called up players cannot be published'
 );
 select throws_ok(
@@ -852,7 +852,7 @@ select throws_ok(
     ]'::jsonb
   )$$,
   'P0001',
-  'Player is not eligible for this match formation',
+  'Giocatore non convocabile per questa partita',
   'formation cannot include a profile outside the event roster'
 );
 set local role service_role;
@@ -958,7 +958,7 @@ select throws_ok(
     null
   )$$,
   'P0001',
-  'Historical rows must be a non-empty JSON array',
+  'Lo storico deve essere una lista non vuota',
   'null historical rows are rejected before replacement'
 );
 select results_eq(
@@ -1017,7 +1017,7 @@ select throws_ok(
     '20000000-0000-0000-0000-000000000001'
   )$$,
   '42501',
-  'Approved account required',
+  'Serve un account approvato',
   'unlinked account cannot enumerate an event roster'
 );
 reset role;

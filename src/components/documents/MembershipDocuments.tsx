@@ -21,6 +21,7 @@ import {
   type MembershipDocument,
 } from "@/lib/membership-documents"
 import { supabaseBrowser } from "@/lib/supabaseBrowser"
+import { toastError } from "@/lib/errors"
 
 const ACCEPT = DOCUMENT_MIME_TYPES.join(",")
 const SLOTS = ["IDENTITY", "REGISTRATION_FORM"] satisfies DocumentKind[]
@@ -61,9 +62,7 @@ export function useMembershipDocuments(
       onChanged?.()
       return true
     } catch (error) {
-      toast.error("Documento non caricato", {
-        description: error instanceof Error ? error.message : undefined,
-      })
+      toastError("Documento non caricato", error)
       return false
     } finally {
       setBusy(false)
@@ -78,9 +77,7 @@ export function useMembershipDocuments(
       toast.success("Documento eliminato")
       onChanged?.()
     } catch (error) {
-      toast.error("Documento non eliminato", {
-        description: error instanceof Error ? error.message : undefined,
-      })
+      toastError("Documento non eliminato", error)
     } finally {
       setBusy(false)
     }

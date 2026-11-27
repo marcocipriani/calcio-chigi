@@ -34,6 +34,7 @@ import {
 } from "@/lib/payments"
 import { paymentStatusLabel } from "@/lib/profile-operations"
 import { supabaseBrowser } from "@/lib/supabaseBrowser"
+import { toastError } from "@/lib/errors"
 
 // Pagamenti della scheda persona. La sezione sta nel form della scheda, i
 // dialog fuori: un submit nel portal risalirebbe al form e salverebbe la scheda.
@@ -66,7 +67,7 @@ export function usePaymentReview(
     })
     setEntryBusy(false)
     if (error) {
-      toast.error("Versamento non aggiornato", { description: error.message })
+      toastError("Versamento non aggiornato", error)
       return
     }
     toast.success(approved ? "Versamento confermato" : "Versamento rifiutato")

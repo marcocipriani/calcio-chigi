@@ -51,6 +51,7 @@ import {
   type PaymentEntry,
 } from "@/lib/payments"
 import { supabaseBrowser as supabase } from "@/lib/supabaseBrowser"
+import { toastError } from "@/lib/errors"
 
 // Card della pagina profilo (/profilo). Lo stato del profilo resta nella
 // pagina; il certificato tiene il suo form, che è indipendente dal resto.
@@ -447,7 +448,7 @@ export function CertificateCard({
       .from("medical-certificates")
       .upload(path, file, { contentType: "application/pdf" })
     if (uploadError) {
-      toast.error(uploadError.message)
+      toastError("Certificato non caricato", uploadError)
       setUploading(false)
       return
     }
@@ -470,7 +471,7 @@ export function CertificateCard({
 
     if (error) {
       await supabase.storage.from("medical-certificates").remove([path])
-      toast.error(error.message)
+      toastError("Certificato non salvato", error)
     } else {
       onSubmitted(data as Certificate)
       setCertificateForm({ visitOn: "", expiresOn: "", laboratory: "" })

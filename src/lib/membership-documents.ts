@@ -93,7 +93,7 @@ export async function uploadMembershipDocument(
   const { error: uploadError } = await client.storage
     .from(DOCUMENT_BUCKET)
     .upload(path, input.file, { contentType: input.file.type })
-  if (uploadError) throw new Error(uploadError.message)
+  if (uploadError) throw new Error(uploadError.message, { cause: uploadError })
 
   const { data, error } = await client
     .from("membership_documents")
@@ -128,11 +128,11 @@ export async function deleteMembershipDocument(
   const { error: removeError } = await client.storage
     .from(DOCUMENT_BUCKET)
     .remove([document.path])
-  if (removeError) throw new Error(removeError.message)
+  if (removeError) throw new Error(removeError.message, { cause: removeError })
 
   const { error } = await client
     .from("membership_documents")
     .delete()
     .eq("id", document.id)
-  if (error) throw new Error(error.message)
+  if (error) throw new Error(error.message, { cause: error })
 }

@@ -15,6 +15,7 @@ import {
 } from "@/lib/injuries"
 import { romeDateKey } from "@/lib/season"
 import { supabaseBrowser } from "@/lib/supabaseBrowser"
+import { toastError } from "@/lib/errors"
 
 function displayDay(value: string) {
   return new Intl.DateTimeFormat("it", {
@@ -178,9 +179,7 @@ export function InjuryHistory({
       onChanged?.()
       return true
     } catch (error) {
-      toast.error("Infortunio non salvato", {
-        description: error instanceof Error ? error.message : undefined,
-      })
+      toastError("Infortunio non salvato", error)
       return false
     } finally {
       setBusy(false)

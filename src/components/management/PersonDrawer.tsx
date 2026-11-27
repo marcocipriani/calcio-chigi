@@ -75,6 +75,7 @@ import type { Injury } from "@/lib/injuries"
 import type { MembershipDocument } from "@/lib/membership-documents"
 import { AVATAR_CACHE_CONTROL, AVATAR_MAX_INPUT_BYTES, shrinkAvatar } from "@/lib/avatar"
 import { supabaseBrowser } from "@/lib/supabaseBrowser"
+import { toastError } from "@/lib/errors"
 
 const NO_DOCUMENTS: MembershipDocument[] = []
 const NO_INJURIES: Injury[] = []
@@ -246,9 +247,7 @@ export function PersonDrawer({
     try {
       await trashPerson(supabaseBrowser, currentPerson.profileId)
     } catch (error) {
-      toast.error("Eliminazione non riuscita", {
-        description: error instanceof Error ? error.message : undefined,
-      })
+      toastError("Eliminazione non riuscita", error)
       return
     } finally {
       setBusy(false)
@@ -272,7 +271,7 @@ export function PersonDrawer({
       .eq("id", currentPerson.id)
     if (error) {
       setUploading(null)
-      toast.error("Fototessera non eliminata", { description: error.message })
+      toastError("Fototessera non eliminata", error)
       return
     }
     await supabaseBrowser.storage.from("passport-photos").remove([path])
@@ -310,7 +309,7 @@ export function PersonDrawer({
       })
 
     if (uploadError) {
-      toast.error("Avatar non caricato", { description: uploadError.message })
+      toastError("Avatar non caricato", uploadError)
       setUploading(null)
       return
     }
@@ -325,7 +324,7 @@ export function PersonDrawer({
     setUploading(null)
     event.target.value = ""
     if (error) {
-      toast.error("Avatar non aggiornato", { description: error.message })
+      toastError("Avatar non aggiornato", error)
       return
     }
     toast.success("Avatar aggiornato")
@@ -351,9 +350,7 @@ export function PersonDrawer({
       .from("passport-photos")
       .upload(path, file, { contentType: file.type, upsert: true })
     if (uploadError) {
-      toast.error("Fototessera non caricata", {
-        description: uploadError.message,
-      })
+      toastError("Fototessera non caricata", uploadError)
       setUploading(null)
       return
     }
@@ -365,7 +362,7 @@ export function PersonDrawer({
     setUploading(null)
     event.target.value = ""
     if (error) {
-      toast.error("Fototessera non collegata", { description: error.message })
+      toastError("Fototessera non collegata", error)
       return
     }
     toast.success("Fototessera aggiornata")

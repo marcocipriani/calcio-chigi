@@ -12,6 +12,7 @@ import {
 } from "react"
 import type { SupabaseClient, User } from "@supabase/supabase-js"
 
+import { setErrorDetailsVisible } from "@/lib/errors"
 import { supabaseBrowser } from "@/lib/supabaseBrowser"
 
 export type AssociationStatus = "NONE" | "REQUESTED" | "ACTIVE"
@@ -166,6 +167,8 @@ export function AppSessionProvider({
       subscription.unsubscribe()
     }
   }, [client, hydrate])
+
+  useEffect(() => setErrorDetailsVisible(state.isManager), [state.isManager])
 
   const value = useMemo(
     () => ({

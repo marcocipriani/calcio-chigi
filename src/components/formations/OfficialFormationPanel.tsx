@@ -18,6 +18,7 @@ import {
 } from "@/lib/formations"
 import { supabaseBrowser } from "@/lib/supabaseBrowser"
 import { isU35At } from "@/lib/utils"
+import { toastError } from "@/lib/errors"
 
 type PlayerSnapshot = {
   nome?: string | null
@@ -232,7 +233,7 @@ export function OfficialFormationPanel({
     )
     setSaving(false)
     if (error) {
-      toast.error("Visibilità non aggiornata", { description: error.message })
+      toastError("Visibilità non aggiornata", error)
       return
     }
     setFormation({ ...formation, visibility: next })

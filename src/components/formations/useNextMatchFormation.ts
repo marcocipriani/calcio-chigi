@@ -20,7 +20,7 @@ function normalizeError(cause: unknown) {
     "message" in cause &&
     typeof cause.message === "string"
   ) {
-    return new Error(cause.message)
+    return new Error(cause.message, { cause })
   }
   return new Error("Impossibile caricare la formazione ufficiale")
 }

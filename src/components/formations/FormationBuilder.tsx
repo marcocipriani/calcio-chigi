@@ -39,6 +39,7 @@ import { useAppSession } from "@/components/auth/AppSessionProvider"
 import { copyOfficialFormationMessage } from "@/lib/formationClipboard"
 import { buildMatchMessage, buildPersonalFormationMessage, isFormationBenchSlot, isOutsideDistinta, U35_FIELD_MAX, U35_SQUAD_MAX, u35Quota } from "@/lib/formations"
 import { getAge, isChigi, isU35At } from "@/lib/utils"
+import { friendlyError, toastError } from "@/lib/errors"
 
 type Player = FullProfile & { training_only?: boolean }
 
@@ -248,7 +249,7 @@ export function FormationBuilder({
             .eq('event_id', eventId)
             .maybeSingle()
         if (error) {
-            toast.error("Formazione salvata non caricata", { description: error.message })
+            toastError("Formazione salvata non caricata", error)
             return
         }
         if (!saved) return
@@ -288,7 +289,7 @@ export function FormationBuilder({
             setLoadError(null)
         } catch (error) {
             setPlayers([])
-            setLoadError(error instanceof Error ? error.message : "Rosa non disponibile")
+            setLoadError(friendlyError(error) ?? "Rosa non disponibile")
         } finally {
             setLoading(false)
         }
@@ -585,7 +586,7 @@ export function FormationBuilder({
             p_visibility: visibility,
         })
         if (error) {
-            toast.error("Formazione non pubblicata", { description: error.message })
+            toastError("Formazione non pubblicata", error)
             return
         }
         toast.success(

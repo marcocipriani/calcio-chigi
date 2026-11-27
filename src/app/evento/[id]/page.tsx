@@ -32,6 +32,7 @@ import { ChigioDoroCard } from '@/components/chigio/ChigioDoroCard';
 import { LiveScore, MatchChronicle } from '@/components/match/LiveMatchBlock';
 import { useLiveMatch } from '@/components/match/useLiveMatch';
 import { canOpenMatchMode } from '@/lib/match';
+import { toastError } from "@/lib/errors"
 
 interface RosterPlayer {
   id: string;
@@ -260,9 +261,11 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
     if (error) {
         console.error("Errore salvataggio voto:", error);
         setRoster(prevRoster);
-        toast.error("Disponibilità non salvata", {
-            description: error.code === '42501' ? "Le disponibilità per questo evento sono chiuse." : error.message,
-        });
+        if (error.code === '42501') {
+            toast.error("Disponibilità non salvata", { description: "Le disponibilità per questo evento sono chiuse." });
+        } else {
+            toastError("Disponibilità non salvata", error);
+        }
     } else {
         toast.success("Disponibilità aggiornata!");
     }
@@ -296,7 +299,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
 
   const handleDeleteEvent = async () => {
       const { error } = await supabase.from('events').delete().eq('id', id);
-      if (error) toast.error(error.message); else { toast.success("Eliminato."); router.push('/'); }
+      if (error) toastError("Evento non eliminato", error); else { toast.success("Eliminato."); router.push('/'); }
   }
 
   const handleCopyWhatsApp = () => {

@@ -21,6 +21,7 @@ import {
   type TrashedPerson,
 } from "@/lib/management-api"
 import { supabaseBrowser } from "@/lib/supabaseBrowser"
+import { toastError } from "@/lib/errors"
 
 const TRASH_RETENTION_DAYS = 30
 
@@ -54,9 +55,7 @@ export function TrashDialog({
       .catch((error) => {
         if (!active) return
         setPeople([])
-        toast.error("Cestino non disponibile", {
-          description: error instanceof Error ? error.message : undefined,
-        })
+        toastError("Cestino non disponibile", error)
       })
     return () => {
       active = false
@@ -68,9 +67,7 @@ export function TrashDialog({
     try {
       await restorePerson(supabaseBrowser, person.profileId)
     } catch (error) {
-      toast.error("Ripristino non riuscito", {
-        description: error instanceof Error ? error.message : undefined,
-      })
+      toastError("Ripristino non riuscito", error)
       return
     } finally {
       setBusyId(null)

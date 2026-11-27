@@ -8,6 +8,7 @@ import { ServiceWorkerRegister } from "@/lib/ServiceWorkerRegister";
 import { Toaster } from "@/components/ui/toaster";
 import { AppSessionProvider } from "@/components/auth/AppSessionProvider";
 import { AppGates } from "@/components/auth/AppGates";
+import { ServiceStatusBanner } from "@/components/ServiceStatusBanner";
 import appleStartupImages from "@/lib/apple-startup-images.json";
 
 const inter = Inter({ subsets: ["latin"] });
@@ -66,6 +67,7 @@ export default function RootLayout({
             <AppSessionProvider>
               <AppGates />
               <SiteHeader />
+              <ServiceStatusBanner />
               <div className="min-h-screen pt-16 pb-bottom-nav" id="main-content">
                 {children}
               </div>

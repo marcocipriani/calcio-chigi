@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 import { supabaseBrowser } from "@/lib/supabaseBrowser"
 import { isU35At } from "@/lib/utils"
+import { toastError } from "@/lib/errors"
 
 export type EventRosterEntry = {
   id: string
@@ -226,9 +227,7 @@ export function EventRosterPanel({
         ...current,
         ...Object.fromEntries(failed.map((id) => [id, previous[id]])),
       }))
-      toast.error("Check-in non salvato", {
-        description: results.find(({ error }) => error)?.error?.message,
-      })
+      toastError("Check-in non salvato", results.find(({ error }) => error)?.error)
       return
     }
     toast.success(
@@ -285,9 +284,7 @@ export function EventRosterPanel({
         : { error: null }
       if (generationRef.current !== generation) return
       if (statsError) {
-        toast.error("Statistiche non salvate", {
-          description: statsError.message,
-        })
+        toastError("Statistiche non salvate", statsError)
         return
       }
 
@@ -306,9 +303,7 @@ export function EventRosterPanel({
             .eq("event_id", eventId)
       if (generationRef.current !== generation) return
       if (awardError) {
-        toast.error("Statistiche non salvate", {
-          description: awardError.message,
-        })
+        toastError("Statistiche non salvate", awardError)
         return
       }
       toast.success("Statistiche salvate")

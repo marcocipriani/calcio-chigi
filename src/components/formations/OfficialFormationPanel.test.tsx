@@ -185,7 +185,7 @@ describe("OfficialFormationPanel", () => {
     })
     databaseMocks.rpc.mockResolvedValue({
       data: null,
-      error: { message: "Manager role required" },
+      error: { code: "P0001", message: "Serve il ruolo di manager" },
     })
 
     render(<OfficialFormationPanel event={event} eventId="event-1" />)
@@ -196,7 +196,7 @@ describe("OfficialFormationPanel", () => {
     await waitFor(() =>
       expect(toastMocks.error).toHaveBeenCalledWith(
         "Visibilità non aggiornata",
-        { description: "Manager role required" },
+        { description: expect.anything() },
       ),
     )
     expect(screen.getByText("Privata")).toBeInTheDocument()

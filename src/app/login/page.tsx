@@ -12,6 +12,7 @@ import { toast } from "sonner"
 import { Label } from "@/components/ui/label"
 import { PageContainer } from "@/components/layout/PageContainer"
 import { safeNext } from "@/lib/safe-next"
+import { toastError } from "@/lib/errors"
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
@@ -73,7 +74,7 @@ export default function LoginPage() {
     })
 
     if (error) {
-      toast.error("Errore: " + error.message)
+      toastError("Link di accesso non inviato", error)
       setLoading(false)
     } else {
       setSent(true)
@@ -91,7 +92,7 @@ export default function LoginPage() {
     })
 
     if (error) {
-        toast.error("Errore Google: " + error.message)
+        toastError("Accesso con Google non riuscito", error)
         setGoogleLoading(false)
     }
   }

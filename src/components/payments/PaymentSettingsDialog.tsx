@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { fetchPaymentSettings, type PaymentSettings } from "@/lib/payments"
 import { supabaseBrowser } from "@/lib/supabaseBrowser"
+import { toastError } from "@/lib/errors"
 
 /** IBAN e intestatario che i giocatori copiano per il bonifico. */
 export function PaymentSettingsDialog({
@@ -35,7 +36,7 @@ export function PaymentSettingsDialog({
     fetchPaymentSettings(supabaseBrowser)
       .then(setSettings)
       .catch((error: Error) =>
-        toast.error("Coordinate non caricate", { description: error.message }),
+        toastError("Coordinate non caricate", error),
       )
   }, [open])
 
@@ -54,7 +55,7 @@ export function PaymentSettingsDialog({
       .eq("id", true)
     setBusy(false)
     if (error) {
-      toast.error("Coordinate non salvate", { description: error.message })
+      toastError("Coordinate non salvate", error)
       return
     }
     toast.success("Coordinate bancarie salvate")

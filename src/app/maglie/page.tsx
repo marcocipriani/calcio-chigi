@@ -33,6 +33,7 @@ import {
 import { UNIFORM_SIZES } from "@/lib/domain"
 import { initialJerseyChoices } from "@/lib/jersey-numbers"
 import { supabaseBrowser } from "@/lib/supabaseBrowser"
+import { toastError } from "@/lib/errors"
 
 type PageData = {
   board: JerseyBoardRow[]
@@ -114,10 +115,7 @@ export default function JerseyNumbersPage() {
       await load()
       setFormVersion((current) => current + 1)
     } catch (saveError) {
-      toast.error("Preferenze non salvate", {
-        description:
-          saveError instanceof Error ? saveError.message : undefined,
-      })
+      toastError("Preferenze non salvate", saveError)
     }
   }
 
@@ -279,10 +277,7 @@ export default function JerseyNumbersPage() {
                 toast.success("Taglia salvata")
                 await load()
               } catch (saveError) {
-                toast.error("Taglia non salvata", {
-                  description:
-                    saveError instanceof Error ? saveError.message : undefined,
-                })
+                toastError("Taglia non salvata", saveError)
               }
             }}
             size={data.size}

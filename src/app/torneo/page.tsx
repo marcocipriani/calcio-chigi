@@ -40,6 +40,7 @@ import {
     type Comunicato,
 } from '@/lib/api'
 import { useAppSession } from '@/components/auth/AppSessionProvider'
+import { toastError } from "@/lib/errors"
 
 type SeasonRow = { id: string; slug: string }
 
@@ -312,7 +313,7 @@ export default function TorneoPage() {
 
       if (error) {
           setAllMatches(previousMatches)
-          toast.error("Errore: " + error.message)
+          toastError("Risultato non salvato", error)
       } else {
           toast.success("Risultato salvato")
       }

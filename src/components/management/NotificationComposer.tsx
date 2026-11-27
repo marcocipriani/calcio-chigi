@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { supabaseBrowser } from "@/lib/supabaseBrowser"
+import { toastError } from "@/lib/errors"
 
 export function NotificationComposer({
   open,
@@ -42,7 +43,7 @@ export function NotificationComposer({
     })
     setBusy(false)
     if (error) {
-      toast.error("Notifica non inviata", { description: error.message })
+      toastError("Notifica non inviata", error)
       return
     }
     toast.success("Notifica inviata")

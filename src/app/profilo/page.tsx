@@ -78,6 +78,7 @@ import {
 import { AVATAR_CACHE_CONTROL, AVATAR_MAX_INPUT_BYTES, shrinkAvatar } from "@/lib/avatar"
 import { supabaseBrowser as supabase } from "@/lib/supabaseBrowser"
 import type { FullProfile } from "@/lib/types"
+import { toastError } from "@/lib/errors"
 
 const emptyForm: ProfileForm = {
   nome: "",
@@ -97,7 +98,7 @@ async function fetchOwnPayments(membershipId: string): Promise<Payment[]> {
     .eq("membership_id", membershipId)
     .order("due_on", { ascending: true })
   if (error) {
-    toast.error(error.message)
+    toastError("Pagamenti non caricati", error)
     return []
   }
   return (data ?? []).map((row) => ({
@@ -301,7 +302,7 @@ export default function ProfilePage() {
     ])
 
     if (profileError || privateError) {
-      toast.error(profileError?.message ?? privateError?.message ?? "Salvataggio non riuscito")
+      toastError("Salvataggio non riuscito", profileError ?? privateError)
     } else {
       setInitialForm(form)
       toast.success("Profilo aggiornato")
@@ -337,7 +338,7 @@ export default function ProfilePage() {
       })
 
     if (uploadError) {
-      toast.error(uploadError.message)
+      toastError("Avatar non caricato", uploadError)
       setUploadingAvatar(false)
       return
     }
@@ -349,7 +350,7 @@ export default function ProfilePage() {
       .update({ avatar_url: avatarUrl })
       .eq("id", profile.id)
 
-    if (error) toast.error(error.message)
+    if (error) toastError("Avatar non aggiornato", error)
     else {
       setProfile({ ...profile, avatar_url: avatarUrl })
       toast.success("Avatar aggiornato")
@@ -376,7 +377,7 @@ export default function ProfilePage() {
       .from("passport-photos")
       .upload(path, file, { upsert: true, contentType: file.type })
     if (uploadError) {
-      toast.error(uploadError.message)
+      toastError("Fototessera non caricata", uploadError)
       setUploadingPassport(false)
       return
     }
@@ -390,7 +391,7 @@ export default function ProfilePage() {
       )
       .single()
 
-    if (error) toast.error(error.message)
+    if (error) toastError("Fototessera non salvata", error)
     else {
       setMembership(data as Membership)
       toast.success("Fototessera salvata")
@@ -403,7 +404,7 @@ export default function ProfilePage() {
     if (!path) return
     const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, 60)
     if (error) {
-      toast.error(error.message)
+      toastError("Documento non disponibile", error)
       return
     }
     window.open(data.signedUrl, "_blank", "noopener,noreferrer")
@@ -420,7 +421,7 @@ export default function ProfilePage() {
     })
     setEntryBusy(false)
     if (error) {
-      toast.error(error.message)
+      toastError("Pagamento non annullato", error)
       return
     }
     toast.success("Pagamento annullato")

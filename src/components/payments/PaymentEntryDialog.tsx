@@ -25,6 +25,7 @@ import {
 } from "@/lib/payments"
 import { romeDateKey } from "@/lib/season"
 import { supabaseBrowser } from "@/lib/supabaseBrowser"
+import { toastError } from "@/lib/errors"
 
 const selectClass =
   "h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -118,7 +119,7 @@ export function PaymentEntryDialog({
     )
     setBusy(false)
     if (error) {
-      toast.error("Pagamento non registrato", { description: error.message })
+      toastError("Pagamento non registrato", error)
       return
     }
     toast.success(

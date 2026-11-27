@@ -69,6 +69,7 @@ import {
 } from "@/lib/management-columns"
 import { supabaseBrowser } from "@/lib/supabaseBrowser"
 import { cn } from "@/lib/utils"
+import { toastError } from "@/lib/errors"
 
 const selectClass =
   "h-9 rounded-md border bg-background px-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -484,7 +485,7 @@ export function ManagementDashboard() {
       .in("id", selectedMembershipIds)
     setActionBusy(false)
     if (error) {
-      toast.error("Scadenza non aggiornata", { description: error.message })
+      toastError("Scadenza non aggiornata", error)
       return
     }
     toast.success("Scadenza aggiornata")
@@ -504,10 +505,7 @@ export function ManagementDashboard() {
       .in("id", selectedMembershipIds)
     setActionBusy(false)
     if (error) {
-      toast.error(
-        archived ? "Archiviazione non riuscita" : "Ripristino non riuscito",
-        { description: error.message },
-      )
+      toastError(archived ? "Archiviazione non riuscita" : "Ripristino non riuscito", error)
       return
     }
     toast.success(
@@ -541,7 +539,7 @@ export function ManagementDashboard() {
     )
     setActionBusy(false)
     if (error) {
-      toast.error("Richiesta non aggiornata", { description: error.message })
+      toastError("Richiesta non aggiornata", error)
       return
     }
     toast.success(action === "APPROVE" ? "Account approvato" : "Account eliminato")
@@ -568,7 +566,7 @@ export function ManagementDashboard() {
     }
     setActionBusy(false)
     if (error) {
-      toast.error("Pagamento non verificato", { description: error.message })
+      toastError("Pagamento non verificato", error)
       return
     }
     toast.success("Pagamento verificato")
@@ -603,9 +601,7 @@ export function ManagementDashboard() {
     )
     setActionBusy(false)
     if (error) {
-      toast.error("Certificato non aggiornato", {
-        description: error.message,
-      })
+      toastError("Certificato non aggiornato", error)
       return
     }
     toast.success(approved ? "Certificato approvato" : "Certificato respinto")

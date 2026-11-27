@@ -73,7 +73,7 @@ function injuryError(error: { code?: string; message: string }) {
   if (error.code === "23514") {
     return new Error("Il rientro non può precedere l’inizio")
   }
-  return new Error(error.message)
+  return new Error(error.message, { cause: error })
 }
 
 export async function saveInjury(

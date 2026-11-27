@@ -24,6 +24,7 @@ import { Label } from "@/components/ui/label"
 import type { ManagementPerson } from "@/lib/management"
 import { certificateStatusLabel } from "@/lib/profile-operations"
 import { supabaseBrowser } from "@/lib/supabaseBrowser"
+import { toastError } from "@/lib/errors"
 
 // Certificato agonistico nella scheda persona. Come per i pagamenti, la card
 // sta nel form della scheda e il dialog fuori, perché ha un form suo.
@@ -56,7 +57,7 @@ export function useCertificateEditor(
       .eq("id", person.certificateId)
     if (error) {
       setCertBusy(false)
-      toast.error("Certificato non eliminato", { description: error.message })
+      toastError("Certificato non eliminato", error)
       return
     }
     if (person.certificateDocumentPath) {
@@ -100,7 +101,7 @@ export function useCertificateEditor(
       .from("medical-certificates")
       .upload(path, file, { contentType: "application/pdf" })
     if (uploadError) {
-      toast.error(uploadError.message)
+      toastError("Certificato non caricato", uploadError)
       setCertBusy(false)
       return
     }
@@ -122,7 +123,7 @@ export function useCertificateEditor(
 
     if (error) {
       await supabaseBrowser.storage.from("medical-certificates").remove([path])
-      toast.error("Certificato non salvato", { description: error.message })
+      toastError("Certificato non salvato", error)
       return
     }
     toast.success("Certificato registrato")

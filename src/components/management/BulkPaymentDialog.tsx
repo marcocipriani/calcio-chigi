@@ -16,6 +16,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { supabaseBrowser } from "@/lib/supabaseBrowser"
+import { toastError } from "@/lib/errors"
 
 export function BulkPaymentDialog({
   open,
@@ -68,7 +69,7 @@ export function BulkPaymentDialog({
 
     setBusy(false)
     if (error) {
-      toast.error("Quote non create", { description: error.message })
+      toastError("Quote non create", error)
       return
     }
     toast.success(

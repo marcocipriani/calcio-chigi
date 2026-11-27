@@ -32,6 +32,7 @@ import {
 } from "@/lib/chigio"
 import { supabaseBrowser as supabase } from "@/lib/supabaseBrowser"
 import { cn } from "@/lib/utils"
+import { toastError } from "@/lib/errors"
 
 export type ChigioPlayer = {
   id: string
@@ -220,7 +221,7 @@ export function ChigioDoroCard({
       load()
     } catch (error) {
       console.error("Errore voto Chigio d'Oro:", error)
-      toast.error("Voto non salvato", { description: (error as Error).message })
+      toastError("Voto non salvato", error)
     } finally {
       setSaving(false)
     }
@@ -232,7 +233,7 @@ export function ChigioDoroCard({
       toast.success("Votazione chiusa")
       load()
     } catch (error) {
-      toast.error("Chiusura non riuscita", { description: (error as Error).message })
+      toastError("Chiusura non riuscita", error)
     }
   }
 

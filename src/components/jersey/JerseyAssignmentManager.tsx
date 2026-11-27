@@ -77,6 +77,7 @@ import {
 } from "@/lib/jersey-numbers"
 import { supabaseBrowser } from "@/lib/supabaseBrowser"
 import { cn } from "@/lib/utils"
+import { toastError } from "@/lib/errors"
 
 type ManagerData = {
   board: JerseyBoardRow[]
@@ -361,10 +362,7 @@ export function JerseyAssignmentManager() {
       setEditing(null)
       await load()
     } catch (saveError) {
-      toast.error("Preferenze non salvate", {
-        description:
-          saveError instanceof Error ? saveError.message : undefined,
-      })
+      toastError("Preferenze non salvate", saveError)
     }
   }
 
@@ -376,10 +374,7 @@ export function JerseyAssignmentManager() {
       if (sent) toast.success(`Promemoria inviato a ${sent} giocatori`)
       else toast.info("Nessun giocatore con account da sollecitare")
     } catch (remindError) {
-      toast.error("Promemoria non inviato", {
-        description:
-          remindError instanceof Error ? remindError.message : undefined,
-      })
+      toastError("Promemoria non inviato", remindError)
     } finally {
       setBusy(false)
     }

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// One-off: rimpicciolisce gli avatar già caricati (prima di v2.10.2 andavano su interi).
+// One-off: rimpicciolisce gli avatar già caricati (prima di v2.12.1 andavano su interi). Applicato l'8/12/2026.
 // Uso: node --env-file=.env.local scripts/shrink-avatars.mjs [--apply]
 // Senza --apply mostra solo cosa farebbe.
 
@@ -29,10 +29,10 @@ for (const { id, avatar_url } of profiles) {
     continue
   }
   const input = Buffer.from(await blob.arrayBuffer())
-  // Stesse regole di src/lib/avatar.ts: lato corto 256 px, JPEG, trasparenza → bianco.
+  // Stesse regole di src/lib/avatar.ts: quadrato centrale 256 px, JPEG, trasparenza → bianco.
   const output = await sharp(input)
     .rotate()
-    .resize(256, 256, { fit: "outside", withoutEnlargement: true })
+    .resize(256, 256, { fit: "cover", withoutEnlargement: true })
     .flatten({ background: "#fff" })
     .jpeg({ quality: 85 })
     .toBuffer()

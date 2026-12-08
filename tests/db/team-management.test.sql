@@ -231,11 +231,11 @@ select results_eq(
   'public directory excludes private fields'
 );
 select results_eq(
-  $$select public, file_size_limit
+  $$select public, file_size_limit, allowed_mime_types
       from storage.buckets
      where id = 'avatars'$$,
-  $$values (true, 2097152::bigint)$$,
-  'avatar bucket is provisioned declaratively with a 2 MB limit'
+  $$values (true, 524288::bigint, array['image/jpeg'])$$,
+  'avatar bucket only takes small JPEGs (512 KB, shrinkAvatar output)'
 );
 select results_eq(
   $$select count(*)::bigint

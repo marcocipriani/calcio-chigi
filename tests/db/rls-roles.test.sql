@@ -1,6 +1,6 @@
 begin;
 
-select plan(64);
+select plan(66);
 
 insert into auth.users (id, email, aud, role, created_at, updated_at)
 values
@@ -786,8 +786,8 @@ select lives_ok(
     '20000000-0000-0000-0000-000000000002',
     '4-4-2',
     'BLU',
-    '10000000-0000-0000-0000-000000000001',
-    null,
+    '11000000-0000-0000-0000-000000000001',
+    '11000000-0000-0000-0000-000000000006',
     '{}'::jsonb,
     '[
       {"profile_id":"11000000-0000-0000-0000-000000000001","player_snapshot":{},"is_starter":true,"position_key":"DC1","sort_order":1},
@@ -798,6 +798,40 @@ select lives_ok(
     ]'::jsonb
   )$$,
   'manager can publish with three U35 on field and four called up'
+);
+select throws_ok(
+  $$select public.publish_official_formation(
+    '20000000-0000-0000-0000-000000000002',
+    '4-4-2',
+    'BLU',
+    '10000000-0000-0000-0000-000000000001',
+    null,
+    '{}'::jsonb,
+    '[
+      {"profile_id":"11000000-0000-0000-0000-000000000001","player_snapshot":{},"is_starter":true,"position_key":"DC1","sort_order":1},
+      {"profile_id":"11000000-0000-0000-0000-000000000006","player_snapshot":{},"is_starter":true,"position_key":"POR","sort_order":2}
+    ]'::jsonb
+  )$$,
+  'P0001',
+  'Capitano e vice devono essere due convocati diversi',
+  'captain must be in the formation'
+);
+select throws_ok(
+  $$select public.publish_official_formation(
+    '20000000-0000-0000-0000-000000000002',
+    '4-4-2',
+    'BLU',
+    '11000000-0000-0000-0000-000000000001',
+    '11000000-0000-0000-0000-000000000001',
+    '{}'::jsonb,
+    '[
+      {"profile_id":"11000000-0000-0000-0000-000000000001","player_snapshot":{},"is_starter":true,"position_key":"DC1","sort_order":1},
+      {"profile_id":"11000000-0000-0000-0000-000000000006","player_snapshot":{},"is_starter":true,"position_key":"POR","sort_order":2}
+    ]'::jsonb
+  )$$,
+  'P0001',
+  'Capitano e vice devono essere due convocati diversi',
+  'captain and vice captain must differ'
 );
 select throws_ok(
   $$select public.publish_official_formation(

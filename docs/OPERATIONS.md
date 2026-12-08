@@ -329,6 +329,20 @@ tabelle di base restano protette da RLS. L’advisor può quindi segnalarle come
 `security_definer_view`; non convertirle in `security_invoker` senza
 riprogettare l’accesso pubblico e rieseguire i test RLS.
 
+## Quote del piano free Supabase
+
+Dal 27/11 all'8/12/2026 il progetto è stato bloccato (`exceed_cached_egress_quota`,
+6,6 GB su 5): 41 avatar PNG da ~1,6 MB con cache di un'ora, mostrati a decine
+nelle card del calendario. Ora gli avatar sono quadrati 256 px JPEG (~10 KB) con
+cache di un anno e il bucket `avatars` rifiuta tutto ciò che non è JPEG fino a
+512 KB. Ogni nuova immagine pubblica va rimpicciolita prima dell'upload e
+caricata con `cacheControl` lungo e `?v=` nell'URL.
+
+Se il progetto viene di nuovo bloccato: l'app mostra l'avviso di disservizio,
+il sync Enjore fallisce ogni giorno e i risultati si recuperano da soli al
+primo sync dopo lo sblocco. Le partite giocate nel frattempo restano senza
+presenze, check-in, statistiche e Chigio d'Oro: vanno ricostruite a mano.
+
 ## Backup e ripristino
 
 Prima di migrazioni o import:

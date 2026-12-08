@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { describe, expect, it, vi } from "vitest"
 
+import { friendlyError } from "@/lib/errors"
 import {
   deleteMembershipDocument,
   documentFileError,
@@ -114,6 +115,23 @@ describe("membership documents", () => {
     expect(bucket.remove).toHaveBeenCalledWith([
       bucket.upload.mock.calls[0][0],
     ])
+  })
+
+  it("keeps the database error as cause so the toast never shows raw text", async () => {
+    const { client } = stubClient({
+      insertError: {
+        code: "23514",
+        message: 'new row for relation "membership_documents" violates check constraint',
+      },
+    })
+    const error = await uploadMembershipDocument(client, {
+      profileId: "profile-1",
+      membershipId: "membership-1",
+      kind: "IDENTITY",
+      file: pdf,
+    }).catch((caught: unknown) => caught)
+
+    expect(friendlyError(error)).toBeNull()
   })
 
   it("deletes the file before the row and keeps the row if the file stays", async () => {

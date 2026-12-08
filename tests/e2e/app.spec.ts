@@ -513,6 +513,11 @@ test("viewport condiviso per tutte le pagine pubbliche desktop", async ({
     await expectNoHorizontalOverflow(page)
     await expectConsistentLucideIcons(page)
   }
+
+  // Senza account la testata resta larga max-w-lg: il punteggio non deve andare a capo.
+  await page.goto(`/evento/${E2E_MATCH_ID}`)
+  const score = await page.getByText("3 - 1", { exact: true }).boundingBox()
+  expect(score!.height).toBeLessThan(score!.width)
 })
 
 test("header mobile e temi mantengono titolo e contrasto AA", async ({
@@ -1337,7 +1342,10 @@ test("chigio d'oro: voto anonimo del giocatore e chiusura a slide del manager", 
   await slider.press("End")
   await expect(managerPage.getByText(/Si chiude da sola/)).toBeVisible()
   await managerPage.getByRole("button", { name: "Pubblica risultati" }).click()
-  await expect(managerPage.getByText("Votazione chiusa", { exact: true })).toBeVisible()
+  // Anche il toast dice "Votazione chiusa": conta solo la card.
+  await expect(
+    managerPage.locator("#main-content").getByText("Votazione chiusa", { exact: true }),
+  ).toBeVisible()
   await expect(managerPage.getByText("🏆 Manager")).toBeVisible()
   await managerPage.screenshot({ fullPage: true, path: testInfo.outputPath("chigio-risultati.png") })
   await managerContext.close()

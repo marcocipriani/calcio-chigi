@@ -398,7 +398,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
 
   let scoreBlock = null;
   if (isLive && liveSession) {
-      scoreBlock = <div className="mt-2 lg:mt-0"><LiveScore session={liveSession} opponent={opponent ?? 'Avversario'} /></div>;
+      scoreBlock = <div className="mt-2 @3xl:mt-0"><LiveScore session={liveSession} opponent={opponent ?? 'Avversario'} /></div>;
   } else if (isMatch && event.giocata) {
       const isChigiCasa = isChigi(event.squadra_casa);
       const golNoi = isChigiCasa ? (event.gol_casa ?? 0) : (event.gol_ospite ?? 0);
@@ -409,8 +409,8 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
       else if (golNoi < golLoro) { resultColor = "text-red-700 bg-red-100 dark:bg-red-900/30 dark:text-red-300"; resultText = "SCONFITTA"; }
 
       scoreBlock = (
-          <div className="flex flex-col items-center mt-2 animate-in zoom-in lg:mt-0">
-              <div className={`px-6 py-2 rounded-2xl font-mono text-4xl font-black tracking-tighter ${resultColor}`}>{event.gol_casa} - {event.gol_ospite}</div>
+          <div className="flex shrink-0 flex-col items-center mt-2 animate-in zoom-in @3xl:mt-0">
+              <div className={`px-6 py-2 rounded-2xl font-mono text-4xl font-black tracking-tighter whitespace-nowrap ${resultColor}`}>{event.gol_casa} - {event.gol_ospite}</div>
               <Badge variant="outline" className="mt-1 text-[11px] font-bold border-0 text-muted-foreground">{resultText}</Badge>
           </div>
       );
@@ -465,34 +465,36 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
       >
         {/* Desktop: info in fascia; sotto, in cima a ogni colonna ciò che conta ora
             (Chigio a fine partita, formazione se pubblicata, altrimenti rosa e disponibilità).
-            I riordini sono solo lg: su mobile resta l'ordine del DOM. */}
+            I riordini sono solo lg: su mobile resta l'ordine del DOM.
+            La testata va in riga in base alla sua larghezza (@container), non allo schermo:
+            senza account il contenitore resta max-w-lg anche su desktop. */}
         <div className={`mx-auto max-w-lg space-y-6 ${isAssociated ? 'lg:max-w-6xl lg:space-y-8' : ''}`}>
-            <div className="text-center space-y-3 mt-2 lg:mt-0 lg:rounded-xl lg:border lg:bg-card lg:p-5 lg:shadow-xs">
-                <div className="space-y-3 lg:flex lg:items-center lg:gap-6 lg:space-y-0 lg:text-left">
+            <div className="@container text-center space-y-3 mt-2 lg:mt-0 lg:rounded-xl lg:border lg:bg-card lg:p-5 lg:shadow-xs">
+                <div className="space-y-3 @3xl:flex @3xl:items-center @3xl:gap-6 @3xl:space-y-0 @3xl:text-left">
                     {isMatch && logoUrl && (
-                        <div className="flex justify-center mb-2 lg:mb-0">
+                        <div className="flex justify-center mb-2 @3xl:mb-0">
                             <Avatar className="h-20 w-20 border-4 border-slate-100 shadow-lg bg-white"><AvatarImage src={logoUrl} alt={`Logo ${opponent ?? 'avversario'}`} className="object-contain p-1" /><AvatarFallback><Shield className="h-10 w-10 text-muted-foreground"/></AvatarFallback></Avatar>
                         </div>
                     )}
-                    <div className="space-y-3 lg:flex lg:min-w-0 lg:flex-1 lg:items-center lg:gap-6 lg:space-y-0">
+                    <div className="space-y-3 @3xl:flex @3xl:min-w-0 @3xl:flex-1 @3xl:items-center @3xl:gap-6 @3xl:space-y-0">
                         <h2 className={`text-3xl font-black uppercase leading-none tracking-tight ${isCancelled ? 'line-through text-muted-foreground' : 'text-foreground'}`}>{isMatch
                             ? opponent || "Avversario da definire"
                             : event.data_ora ? format(new Date(event.data_ora), 'EEEE d MMMM', { locale: it }) : "Data da definire"}</h2>
                         {scoreBlock}
                     </div>
-                    <div className="space-y-3 pt-2 lg:shrink-0 lg:space-y-1 lg:pt-0">
-                        <div className="flex flex-col gap-1 justify-center items-center text-sm text-muted-foreground lg:items-end">
+                    <div className="space-y-3 pt-2 @3xl:shrink-0 @3xl:space-y-1 @3xl:pt-0">
+                        <div className="flex flex-col gap-1 justify-center items-center text-sm text-muted-foreground @3xl:items-end">
                             {/* Per gli allenamenti la data è già il titolo. */}
                             {isMatch && <span className="flex items-center gap-1 font-medium"><Calendar aria-hidden="true" className="h-4 w-4 text-primary"/> {event.data_ora ? format(new Date(event.data_ora), 'd MMM yyyy', {locale: it}) : '—'}</span>}
                             <div className="flex items-center gap-3"><span className="flex items-center gap-1 font-medium"><Clock className="h-4 w-4 text-primary"/> {event.data_ora ? format(new Date(event.data_ora), 'HH:mm') : '—'}</span></div>
                         </div>
-                        <div className="flex justify-center items-center gap-1 text-sm text-muted-foreground font-semibold lg:justify-end"><MapPin className="h-4 w-4"/> {event.luogo}</div>
+                        <div className="flex justify-center items-center gap-1 text-sm text-muted-foreground font-semibold @3xl:justify-end"><MapPin className="h-4 w-4"/> {event.luogo}</div>
                     </div>
                 </div>
                 {event.note && (
-                    <div className="mt-4 bg-muted/30 p-3 rounded-lg border border-border text-sm text-muted-foreground flex flex-col items-center gap-1 lg:items-start">
+                    <div className="mt-4 bg-muted/30 p-3 rounded-lg border border-border text-sm text-muted-foreground flex flex-col items-center gap-1 @3xl:items-start">
                         <div className="flex items-center gap-1 font-bold text-xs uppercase tracking-wider text-muted-foreground/70"><Info className="h-3 w-3" /> Note Mister</div>
-                        <p className="italic text-center lg:text-left">{event.note}</p>
+                        <p className="italic text-center @3xl:text-left">{event.note}</p>
                     </div>
                 )}
                 {isCancelled && <p className="text-red-700 dark:text-red-300 font-bold text-sm bg-red-100 dark:bg-red-900/20 p-2 rounded">EVENTO ANNULLATO</p>}

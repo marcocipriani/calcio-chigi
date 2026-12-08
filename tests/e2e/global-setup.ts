@@ -300,7 +300,7 @@ export default async function globalSetup() {
     .insert([
       {
         membership_id: oldPlayerMembership.id,
-        document_path: `${IDS.player}/certificato-e2e-2025.pdf`,
+        document_path: `${IDS.player}/${oldPlayerMembership.id}/certificato-e2e-2025.pdf`,
         competitive_declared: true,
         visit_on: "2025-09-01",
         expires_on: "2026-09-01",
@@ -312,7 +312,7 @@ export default async function globalSetup() {
       },
       {
         membership_id: currentPlayerMembership.id,
-        document_path: `${IDS.player}/certificato-e2e-2026.pdf`,
+        document_path: `${IDS.player}/${currentPlayerMembership.id}/certificato-e2e-2026.pdf`,
         competitive_declared: true,
         visit_on: "2026-07-20",
         expires_on: "2027-07-20",

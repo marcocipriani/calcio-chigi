@@ -19,6 +19,7 @@ import {
   type ColumnPreferences,
   type DisplayPreferences,
 } from "@/lib/management-columns"
+import { friendlyError } from "@/lib/errors"
 import { supabaseBrowser } from "@/lib/supabaseBrowser"
 
 // Dati di contorno della dashboard di gestione, ognuno con le sue richieste
@@ -229,7 +230,7 @@ export function useSeasonAttendance(
               status: "error",
               signature: rosterSignature,
               requestId,
-              message: error instanceof Error ? error.message : undefined,
+              message: friendlyError(error) ?? undefined,
             },
           }
         })

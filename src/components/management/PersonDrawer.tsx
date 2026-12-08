@@ -223,17 +223,13 @@ export function PersonDrawer({
     setBusy(false)
 
     if (error) {
-      toast.error(
-        error.code === "40001"
-          ? "Scheda aggiornata da un altro manager"
-          : "Modifiche non salvate",
-        {
-          description:
-            error.code === "40001"
-              ? "Riapri la scheda per usare i dati più recenti."
-              : error.message,
-        },
-      )
+      if (error.code === "40001") {
+        toast.error("Scheda aggiornata da un altro manager", {
+          description: "Riapri la scheda per usare i dati più recenti.",
+        })
+      } else {
+        toastError("Modifiche non salvate", error)
+      }
       return
     }
     toast.success("Scheda aggiornata")

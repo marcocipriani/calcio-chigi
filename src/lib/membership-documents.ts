@@ -111,11 +111,10 @@ export async function uploadMembershipDocument(
   if (error) {
     // Senza riga il file resterebbe orfano.
     await client.storage.from(DOCUMENT_BUCKET).remove([path])
-    throw new Error(
-      error.code === "23505"
-        ? "Documento già presente, eliminalo prima di sostituirlo"
-        : error.message,
-    )
+    if (error.code === "23505") {
+      throw new Error("Documento già presente, eliminalo prima di sostituirlo")
+    }
+    throw new Error(error.message, { cause: error })
   }
   return toDocument(data as Record<string, unknown>)
 }

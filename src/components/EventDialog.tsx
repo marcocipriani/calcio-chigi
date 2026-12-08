@@ -11,6 +11,7 @@ import { Switch } from "@/components/ui/switch"
 import { Loader2 } from "lucide-react"
 import { Event, EventFase, EventType } from "@/lib/types"
 import { toast } from "sonner"
+import { toastError } from "@/lib/errors"
 import { supabaseBrowser as supabase } from "@/lib/supabaseBrowser"
 import { fetchPlaces } from "@/lib/api"
 import { HOME_PLACE, isChigi, isMatchEvent, normKey } from "@/lib/utils"
@@ -200,9 +201,7 @@ export function EventDialog({ open, onOpenChange, eventToEdit, onSave }: EventDi
         toast.success(eventToEdit ? "Evento modificato!" : "Evento creato!");
         onOpenChange(false)
     } catch (error) {
-        console.error("❌ Errore Submit:", error)
-        const message = error instanceof Error ? error.message : "Errore sconosciuto";
-        toast.error(`Errore: ${message}`);
+        toastError(eventToEdit ? "Evento non modificato" : "Evento non creato", error)
     } finally {
         setLoading(false)
     }

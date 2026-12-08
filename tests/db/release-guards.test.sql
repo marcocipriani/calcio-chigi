@@ -1,6 +1,6 @@
 begin;
 
-select plan(5);
+select plan(9);
 
 insert into auth.users (id, email, email_confirmed_at, aud, role, created_at, updated_at)
 values
@@ -56,6 +56,39 @@ select throws_like(
     )$$,
   '%row-level security%',
   'player cannot point a document at another profile folder'
+);
+
+select lives_ok(
+  $$update public.season_memberships
+    set passport_photo_path = '10000000-0000-0000-0000-000000000e01/20000000-0000-0000-0000-000000000e01/passport-photo'
+    where id = '20000000-0000-0000-0000-000000000e01'$$,
+  'player sets a passport photo in their own folder'
+);
+select throws_ok(
+  $$update public.season_memberships
+    set passport_photo_path = '10000000-0000-0000-0000-000000000e03/20000000-0000-0000-0000-000000000e03/passport-photo'
+    where id = '20000000-0000-0000-0000-000000000e01'$$,
+  '23514',
+  null,
+  'player cannot point the passport photo at another folder'
+);
+select lives_ok(
+  $$insert into public.medical_certificates
+      (membership_id, document_path, status, competitive_declared, visit_on, expires_on, laboratory)
+    values (
+      '20000000-0000-0000-0000-000000000e01',
+      '10000000-0000-0000-0000-000000000e01/20000000-0000-0000-0000-000000000e01/cert-1.pdf',
+      'PENDING_REVIEW', true, current_date, current_date + 365, 'Lab'
+    )$$,
+  'player uploads a certificate in their own folder'
+);
+select throws_ok(
+  $$update public.medical_certificates
+    set document_path = '10000000-0000-0000-0000-000000000e03/20000000-0000-0000-0000-000000000e03/cert-2.pdf'
+    where membership_id = '20000000-0000-0000-0000-000000000e01'$$,
+  'P0001',
+  'Il certificato deve stare nella cartella del tesseramento',
+  'player cannot point a certificate at another folder'
 );
 
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000e02', true);

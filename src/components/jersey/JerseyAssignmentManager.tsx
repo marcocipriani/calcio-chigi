@@ -329,12 +329,9 @@ export function JerseyAssignmentManager() {
       }
       await load()
     } catch (actionError) {
-      toast.error(
+      toastError(
         pending === "PUBLISH" ? "Bozza non pubblicata" : "Numeri non assegnati",
-        {
-          description:
-            actionError instanceof Error ? actionError.message : undefined,
-        },
+        actionError,
       )
     } finally {
       setBusy(false)

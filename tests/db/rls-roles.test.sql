@@ -1,6 +1,6 @@
 begin;
 
-select plan(66);
+select plan(67);
 
 insert into auth.users (id, email, aud, role, created_at, updated_at)
 values
@@ -1068,6 +1068,38 @@ select ok(
   not has_function_privilege('anon', 'public.attendance_vote_open(uuid)', 'EXECUTE')
     and has_function_privilege('authenticated', 'public.attendance_vote_open(uuid)', 'EXECUTE'),
   'vote-open helper runs for signed-in users only'
+);
+
+-- Chi scrive il voto è chi risulta in modified_by: il client non può
+-- attribuire la modifica a un manager.
+insert into public.events (id, tipo, data_ora, luogo, cancellato)
+values (
+  '20000000-0000-0000-0000-0000000000f1',
+  'ALLENAMENTO',
+  now() + interval '2 days',
+  'Campo firma voto',
+  false
+);
+set local role authenticated;
+select set_config(
+  'request.jwt.claim.sub',
+  '00000000-0000-0000-0000-000000000002',
+  true
+);
+insert into public.attendance (event_id, profile_id, status, modified_by)
+values (
+  '20000000-0000-0000-0000-0000000000f1',
+  '10000000-0000-0000-0000-000000000002',
+  'PRESENTE',
+  '10000000-0000-0000-0000-000000000001'
+);
+reset role;
+select results_eq(
+  $$select modified_by
+      from public.attendance
+     where event_id = '20000000-0000-0000-0000-0000000000f1'$$,
+  array['10000000-0000-0000-0000-000000000002'::uuid],
+  'attendance modified_by is the writer, not what the client sends'
 );
 
 select * from finish();

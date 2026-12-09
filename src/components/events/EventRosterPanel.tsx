@@ -403,7 +403,7 @@ export function EventRosterPanel({
           {isManager && (
             <div
               aria-label="Modalità"
-              className="inline-flex rounded-lg border p-0.5"
+              className="inline-flex rounded-lg bg-muted p-0.5"
               role="group"
             >
               {(
@@ -414,11 +414,15 @@ export function EventRosterPanel({
               ).map(([value, label]) => (
                 <Button
                   aria-pressed={mode === value}
-                  className="h-8 px-3 text-xs"
+                  className={`h-8 px-3 text-xs ${
+                    mode === value
+                      ? "bg-background text-foreground shadow-xs hover:bg-background"
+                      : "text-muted-foreground"
+                  }`}
                   key={value}
                   onClick={() => changeMode(value)}
                   size="sm"
-                  variant={mode === value ? "secondary" : "ghost"}
+                  variant="ghost"
                 >
                   {label}
                 </Button>
@@ -568,7 +572,8 @@ export function EventRosterPanel({
                     {player.cognome[0]}
                   </AvatarFallback>
                 </Avatar>
-                <div className="min-w-0 flex-1">
+                {/* w-0: la riga meta nowrap non deve allargare la griglia della pagina. */}
+                <div className="w-0 min-w-0 flex-1">
                   <div className="flex min-w-0 items-center gap-1.5">
                     <p className="truncate text-sm font-bold leading-tight">
                       {player.cognome} {player.nome}

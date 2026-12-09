@@ -209,13 +209,13 @@ describe("EventRosterPanel", () => {
 
     fireEvent.click(await screen.findByLabelText("Seleziona Piero Player"))
     fireEvent.click(screen.getByLabelText("Seleziona Marco Secondo"))
-    fireEvent.click(screen.getByRole("button", { name: "Disponibili" }))
+    fireEvent.click(screen.getByRole("button", { name: "Assenti" }))
 
     await waitFor(() =>
       expect(upsert).toHaveBeenCalledWith(
         [
-          { event_id: "event-1", profile_id: "player-1", status: "PRESENTE", modified_by: "manager-1" },
-          { event_id: "event-1", profile_id: "player-2", status: "PRESENTE", modified_by: "manager-1" },
+          { event_id: "event-1", profile_id: "player-1", status: "ASSENTE", modified_by: "manager-1" },
+          { event_id: "event-1", profile_id: "player-2", status: "ASSENTE", modified_by: "manager-1" },
         ],
         { onConflict: "event_id,profile_id" },
       ),
@@ -226,7 +226,8 @@ describe("EventRosterPanel", () => {
     )
     fireEvent.click(screen.getByRole("button", { name: "Togli" }))
     await waitFor(() =>
-      expect(deleteIn).toHaveBeenCalledWith("profile_id", ["player-1", "player-2"]),
+      // Marco non ha voto: niente da togliere.
+      expect(deleteIn).toHaveBeenCalledWith("profile_id", ["player-1"]),
     )
   })
 
@@ -252,6 +253,34 @@ describe("EventRosterPanel", () => {
 
     expect(screen.getByLabelText("Seleziona Marco Secondo")).not.toBeChecked()
     expect(screen.getByRole("button", { name: "Segna presenti" })).toBeDisabled()
+  })
+
+  it("keeps rows in surname order while voting, whatever the vote", async () => {
+    renderPanel(true, false, [
+      { ...roster[0], id: "z-1", nome: "Zoe", cognome: "Zeta", status: "PRESENTE" },
+      { ...roster[1], id: "a-1", nome: "Ada", cognome: "Alfa", status: null },
+    ], { votingOpen: true })
+
+    const selects = await screen.findAllByLabelText(/^Voto di /)
+    expect(selects.map((select) => select.getAttribute("aria-label"))).toEqual([
+      "Voto di Ada Alfa",
+      "Voto di Zoe Zeta",
+    ])
+  })
+
+  it("skips players whose vote already matches in a bulk vote", async () => {
+    renderPanel(true, false, roster, { votingOpen: true })
+
+    fireEvent.click(await screen.findByLabelText("Seleziona Piero Player"))
+    fireEvent.click(screen.getByLabelText("Seleziona Marco Secondo"))
+    fireEvent.click(screen.getByRole("button", { name: "Disponibili" }))
+
+    await waitFor(() =>
+      expect(upsert).toHaveBeenCalledWith(
+        [{ event_id: "event-1", profile_id: "player-2", status: "PRESENTE", modified_by: "manager-1" }],
+        { onConflict: "event_id,profile_id" },
+      ),
+    )
   })
 
   it("shows the training counters in the header, not in matches", async () => {

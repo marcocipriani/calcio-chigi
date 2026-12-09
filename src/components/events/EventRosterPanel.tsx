@@ -203,6 +203,18 @@ export function EventRosterPanel({
   )
   const statusOf = (player: EventRosterEntry) =>
     player.id in voteOverrides ? voteOverrides[player.id] : player.status
+  // La pagina ordina per voto: mentre il manager vota le righe non devono saltare.
+  const rows = useMemo(
+    () =>
+      isManager && mode === "vote"
+        ? [...roster].sort(
+            (a, b) =>
+              Number(Boolean(a.is_staff)) - Number(Boolean(b.is_staff)) ||
+              `${a.cognome} ${a.nome}`.localeCompare(`${b.cognome} ${b.nome}`, "it"),
+          )
+        : roster,
+    [isManager, mode, roster],
+  )
 
   async function applyCheckin(profileIds: string[], status: CheckinStatus) {
     if (!profileIds.length) return
@@ -253,8 +265,17 @@ export function EventRosterPanel({
     )
   }
 
-  async function applyVote(profileIds: string[], status: VoteStatus | null) {
-    if (!profileIds.length || !managerProfileId) return
+  async function applyVote(selection: string[], status: VoteStatus | null) {
+    if (!selection.length || !managerProfileId) return
+    // Chi ha già quel voto resta com'è: ora e autore del voto non si perdono.
+    const profileIds = selection.filter((id) => {
+      const player = roster.find((entry) => entry.id === id)
+      return !player || statusOf(player) !== status
+    })
+    if (!profileIds.length) {
+      toast.success("Nessun voto da cambiare")
+      return
+    }
     const generation = generationRef.current
     setPending((current) => new Set([...current, ...profileIds]))
     setVoteOverrides((current) => ({
@@ -535,7 +556,7 @@ export function EventRosterPanel({
       </div>
 
       <div className="divide-y overflow-hidden rounded-lg border bg-card shadow-xs">
-        {roster.map((player) => {
+        {rows.map((player) => {
           const status = statusOf(player)
           const tone = availabilityTone(status, isMatch)
           const checkin = checkins[player.id]

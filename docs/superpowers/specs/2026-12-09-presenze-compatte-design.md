@@ -89,8 +89,11 @@ vedono l'interruttore: lista in sola lettura come oggi.
 - Upsert su `attendance` di tutte le righe selezionate in una richiesta,
   `onConflict: event_id,profile_id`, con `modified_by` = profilo del manager.
   `Togli` = delete con `in('profile_id', ids)`.
-- I trigger esistenti restano la fonte degli effetti collaterali: KO in
-  allenamento apre l'infortunio, Presente chiude quello aperto.
+- Infermeria: il voto scritto dal manager non apre né chiude infortuni.
+  `sync_injury_from_vote` reagisce solo al voto del giocatore stesso
+  (`modified_by = profile_id`, scelta del design infortuni del 2026-09-30); gli
+  infortuni il manager li gestisce dall'Infermeria, e il check-in presente
+  chiude quelli aperti. Le presenze contano KO solo dai periodi di infortunio.
 - La pagina evento riceve già i cambi di `attendance` via realtime e rilegge
   voti e infortuni. Dopo la scrittura il pannello chiama anche un callback
   `onVotesChanged` della pagina, così la lista si aggiorna anche se il

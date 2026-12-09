@@ -387,6 +387,8 @@ export function EventRosterPanel({
     .map(({ id }) => id)
   const bulkDisabled = !selectedIds.length || pending.size > 0
   const injuredLabel = isMatch ? "Spettatore" : "KO"
+  const countVotes = (status: VoteStatus | null) =>
+    checkable.filter((player) => statusOf(player) === status).length
 
   return (
     <div>
@@ -424,6 +426,13 @@ export function EventRosterPanel({
             </div>
           )}
         </div>
+
+        {/* Allenamenti: i conteggi stanno qui, al posto dei riquadri. Staff escluso. */}
+        {!isMatch && (
+          <p className="text-xs font-semibold tabular-nums text-muted-foreground">
+            {`Presenti ${countVotes("PRESENTE")} · KO ${countVotes("INFORTUNATO_PRESENTE")} · Assenti ${countVotes("ASSENTE")} · Senza voto ${countVotes(null)}`}
+          </p>
+        )}
 
         {isManager && (
           <div className="flex flex-wrap items-center gap-1 rounded-lg border bg-muted/30 p-1.5">

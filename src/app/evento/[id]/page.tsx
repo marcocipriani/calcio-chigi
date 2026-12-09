@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { format } from 'date-fns';
 import { it } from 'date-fns/locale';
-import { MapPin, Calendar, Clock, ArrowLeft, CheckCircle2, XCircle, AlertCircle, Pencil, Info, Trash2, Shield, Eye, UserCheck, UserX, Hand, Users, Share2, MoreHorizontal, Timer } from 'lucide-react';
+import { MapPin, Calendar, Clock, ArrowLeft, CheckCircle2, XCircle, AlertCircle, Pencil, Info, Trash2, Shield, Eye, UserX, Hand, Users, Share2, MoreHorizontal, Timer } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -166,14 +166,15 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
     if (!sessionLoading) refreshInjuries();
   }, [refreshInjuries, sessionLoading]);
 
-  useEffect(() => {
-    const refreshAttendance = () => {
-      fetchAttendanceForEvent(supabase, id)
-        .then(rows => setRoster(prev => withAttendance(prev, rows)))
-        .catch(error => console.error("Errore aggiornamento presenze:", error));
-      refreshInjuries();
-    };
+  // Anche dopo un voto del manager: il pannello aspetta la rosa riletta.
+  const refreshAttendance = useCallback(() => {
+    refreshInjuries();
+    return fetchAttendanceForEvent(supabase, id)
+      .then(rows => setRoster(prev => withAttendance(prev, rows)))
+      .catch(error => console.error("Errore aggiornamento presenze:", error));
+  }, [id, refreshInjuries]);
 
+  useEffect(() => {
     let channel = supabase
       .channel(`event_detail_${id}`)
       .on(
@@ -195,15 +196,12 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
     channel.subscribe();
 
     return () => { supabase.removeChannel(channel); };
-  }, [id, isAssociated, refreshInjuries]);
+  }, [id, isAssociated, refreshAttendance]);
 
   useOnResume(() => {
     fetchEventById(supabase, id).then(setEvent).catch(() => {});
     if (!isAssociated) return;
-    fetchAttendanceForEvent(supabase, id)
-      .then(rows => setRoster(prev => withAttendance(prev, rows)))
-      .catch(() => {});
-    refreshInjuries();
+    void refreshAttendance();
   });
 
   // Allenamenti: chi è in infermeria e non ha votato risulta KO.
@@ -376,9 +374,6 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
   const countSpectators = spectatorPlayers.length;
   const countAbsents = absentPlayers.length;
 
-  const countTrainingPresent = presentPlayers.length;
-  const countTrainingKO = spectatorPlayers.length;
-
   const sortedRoster = [...roster].sort((a, b) => {
       if (a.is_staff && !b.is_staff) return 1;
       if (!a.is_staff && b.is_staff) return -1;
@@ -523,8 +518,8 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
               </Card>
             )}
 
-            {isAssociated && !isCancelled && (
-                isMatch ? (
+            {/* Allenamenti: i conteggi sono nella testata della rosa. */}
+            {isAssociated && !isCancelled && isMatch && (
                     <div className="grid grid-cols-6 gap-2 lg:order-last">
                         <StatTile className="col-span-2" count={countOver35} icon={Users} label="Over 35" tone="neutral" />
                         <StatTile className="col-span-2" count={countU35} icon={Users} label="Under 35" tone="sky" />
@@ -532,13 +527,6 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                         <StatTile className="col-span-3" count={countSpectators} icon={Eye} label="Spettatori" tone="neutral" />
                         <StatTile className="col-span-3" count={countAbsents} icon={UserX} label="Assenti" tone="red" />
                     </div>
-                ) : (
-                    <div className="grid grid-cols-3 gap-2 lg:order-last">
-                        <StatTile count={countTrainingPresent} icon={UserCheck} label="Presenti" tone="green" />
-                        <StatTile count={countTrainingKO} icon={AlertCircle} label="KO" tone="amber" />
-                        <StatTile count={countAbsents} icon={UserX} label="Assenti" tone="red" />
-                    </div>
-                )
             )}
 
             {canVote && (
@@ -618,7 +606,9 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                   isMatch={isMatch}
                   managerProfileId={myProfileId}
                   namesByProfileId={surnamesByProfileId}
+                  onVotesChanged={refreshAttendance}
                   roster={sortedRoster}
+                  votingOpen={canVote}
                 />
               </div>
             </div>

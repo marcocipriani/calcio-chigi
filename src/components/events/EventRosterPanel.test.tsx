@@ -31,7 +31,10 @@ vi.mock("sonner", () => ({
   toast: { error: vi.fn(), success: vi.fn() },
 }))
 
-import { EventRosterPanel } from "@/components/events/EventRosterPanel"
+import {
+  EventRosterPanel,
+  type EventRosterEntry,
+} from "@/components/events/EventRosterPanel"
 
 const roster = [
   {
@@ -78,7 +81,7 @@ const roster = [
 function renderPanel(
   isManager = true,
   isMatch = false,
-  players = roster,
+  players: EventRosterEntry[] = roster,
   options: { votingOpen?: boolean; onVotesChanged?: () => void } = {},
 ) {
   return render(
@@ -249,6 +252,22 @@ describe("EventRosterPanel", () => {
 
     expect(screen.getByLabelText("Seleziona Marco Secondo")).not.toBeChecked()
     expect(screen.getByRole("button", { name: "Segna presenti" })).toBeDisabled()
+  })
+
+  it("shows the training counters in the header, not in matches", async () => {
+    const { unmount } = renderPanel(false, false, [
+      ...roster,
+      { ...roster[1], id: "p-3", nome: "Kappa", cognome: "Ko", status: "INFORTUNATO_PRESENTE" },
+      { ...roster[1], id: "p-4", nome: "Assa", cognome: "Assente", status: "ASSENTE" },
+    ])
+    expect(
+      await screen.findByText("Presenti 1 · KO 1 · Assenti 1 · Senza voto 1"),
+    ).toBeVisible()
+
+    unmount()
+    renderPanel(false, true)
+    expect(await screen.findByText(/Player Piero/)).toBeVisible()
+    expect(screen.queryByText(/Senza voto \d/)).not.toBeInTheDocument()
   })
 
   it("shows an error toast and keeps the row unchanged when the vote write fails", async () => {

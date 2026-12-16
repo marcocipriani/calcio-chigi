@@ -1,6 +1,6 @@
 begin;
 
-select plan(41);
+select plan(42);
 
 insert into auth.users (id, email, aud, role, created_at, updated_at)
 values
@@ -213,6 +213,11 @@ select is(
   (select gol_nostri::text || '-' || gol_avversario::text || ' casa ' || gol_casa::text || ' ' || giocata::text
    from public.events where id = '40000000-0000-0000-0000-000000000e01'),
   '1-1 casa 1 true', 'the event gets the result, home side included'
+);
+select is(
+  (select score_ours::text || '-' || score_theirs::text from public.match_sessions
+   where event_id = '40000000-0000-0000-0000-000000000e01'),
+  '1-1', 'the final score is the summary, not the chronicle (0-1)'
 );
 select is(
   (select minutes_played from public.match_player_stats

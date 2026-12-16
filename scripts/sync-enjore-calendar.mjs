@@ -81,7 +81,7 @@ async function main() {
   }
 
   if (shouldPrintSql) {
-    process.stdout.write(generateSql(matches));
+    process.stdout.write(generateSql(matches, url));
     return;
   }
 
@@ -265,7 +265,7 @@ function sql(value) {
   return `'${String(value).replace(/'/g, "''")}'`;
 }
 
-function generateSql(rows) {
+function generateSql(rows, url) {
   const tuples = rows.map((row) => `    (${[
     sql(uuidFromString(`enjore:${row.enjore_id}`)),
     sql(row.enjore_id),

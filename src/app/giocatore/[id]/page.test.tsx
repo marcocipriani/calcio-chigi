@@ -83,6 +83,9 @@ const database = vi.hoisted(() => {
       order() {
         return query
       },
+      range() {
+        return query
+      },
       maybeSingle() {
         if (table === "seasons") {
           const matches = seasons.filter((season) =>
@@ -315,7 +318,9 @@ describe("protected player page", () => {
       error: null,
     })
     database.responses.set("event_checkins", {
-      data: [{ event_id: "training-1" }],
+      data: [
+        { event_id: "training-1", profile_id: "player-1", status: "PRESENT" },
+      ],
       error: null,
     })
   })
@@ -428,6 +433,7 @@ describe("protected player page", () => {
     expect(screen.getByText("Pagamenti")).toBeVisible()
     expect(screen.getByText("Certificato medico")).toBeVisible()
     expect(screen.getByText("Presenze")).toBeVisible()
+    expect(screen.getByText("1/1 allenamenti")).toBeVisible()
     expect(screen.queryByText("Contatti operativi")).not.toBeInTheDocument()
     expect(queriedTables()).toEqual([
       "seasons",
@@ -437,8 +443,17 @@ describe("protected player page", () => {
       "medical_certificates",
       "events",
       "event_checkins",
+      "authenticated_season_join_dates",
+      "events",
+      "event_checkins",
+      "authenticated_injury_periods",
       "injuries",
     ])
+    expect(database.filters).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ table: "events", column: "cancellato", value: false }),
+      ]),
+    )
     expect(database.selections).toEqual(
       expect.arrayContaining([
         expect.objectContaining({

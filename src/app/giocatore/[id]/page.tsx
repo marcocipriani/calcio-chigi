@@ -1,6 +1,6 @@
 "use client"
 
-import { use, useEffect, useMemo, useState } from "react"
+import { use, useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { format } from "date-fns"
@@ -28,6 +28,8 @@ import { fetchSafePlayerProfile } from "@/lib/api"
 import { fetchChigioSeasonStats, type ChigioSeasonStat } from "@/lib/chigio"
 import { fetchInjuries, type Injury } from "@/lib/injuries"
 import { fetchJerseyHistory, type JerseyHistoryEntry } from "@/lib/jersey-api"
+import type { AttendanceRate } from "@/lib/management-attendance"
+import { fetchSeasonAttendance } from "@/lib/management-api"
 import {
   certificateStatusLabel,
   paymentStatusLabel,
@@ -85,6 +87,8 @@ type PrivateData = {
   contacts: OperationalContacts | null
   events: EventRow[]
   presentIds: Set<string>
+  /** Stessa regola di statistiche e gestione: niente pre-ingresso né KO. */
+  training: AttendanceRate | null
   injuries: Injury[]
 }
 
@@ -95,6 +99,7 @@ const emptyPrivateData: PrivateData = {
   contacts: null,
   events: [],
   presentIds: new Set(),
+  training: null,
   injuries: [],
 }
 
@@ -259,12 +264,14 @@ export default function PlayerPage({
 
         let events: EventRow[] = []
         let presentIds = new Set<string>()
+        let training: AttendanceRate | null = null
         if (isSelf) {
           const now = new Date().toISOString()
           const { data: eventRows, error: eventsError } = await supabaseBrowser
             .from("events")
             .select("id, tipo, data_ora, avversario")
             .eq("season_id", seasonId)
+            .eq("cancellato", false)
             .lte("data_ora", now)
             .order("data_ora", { ascending: false })
           if (eventsError) throw eventsError
@@ -284,6 +291,18 @@ export default function PlayerPage({
               (checkins ?? []).map(({ event_id }) => event_id),
             )
           }
+
+          const { data: joinDate, error: joinDateError } = await supabaseBrowser
+            .from("authenticated_season_join_dates")
+            .select("joined_on")
+            .eq("season_id", seasonId)
+            .eq("profile_id", id)
+            .maybeSingle()
+          if (joinDateError) throw joinDateError
+          const summaries = await fetchSeasonAttendance(supabaseBrowser, seasonId, [
+            { profileId: id, joinedOn: (joinDate?.joined_on as string | null) ?? null },
+          ])
+          training = summaries.get(id)?.training ?? null
         }
 
         // La RLS restituisce la storia solo al giocatore stesso e ai manager.
@@ -297,6 +316,7 @@ export default function PlayerPage({
             contacts,
             events,
             presentIds,
+            training,
             injuries,
           })
           setLoading(false)
@@ -343,17 +363,7 @@ export default function PlayerPage({
     }
   }, [id, isAssociated, sessionLoading])
 
-  const training = useMemo(
-    () =>
-      privateData.events.filter(({ tipo }) => tipo === "ALLENAMENTO"),
-    [privateData.events],
-  )
-  const trainingPresent = training.filter(({ id: eventId }) =>
-    privateData.presentIds.has(eventId),
-  ).length
-  const attendancePercentage = training.length
-    ? (trainingPresent / training.length) * 100
-    : 0
+  const training = privateData.training
 
   if (sessionLoading || loading || !user || !isAssociated) {
     return (
@@ -431,7 +441,7 @@ export default function PlayerPage({
               <AttendanceRing
                 avatarUrl={player.avatar_url}
                 name={`${player.nome} ${player.cognome}`}
-                percentage={attendancePercentage}
+                percentage={training?.percentage ?? 0}
                 size={72}
               />
             )}
@@ -632,7 +642,7 @@ export default function PlayerPage({
                 Presenze
               </h2>
               <Badge className="ml-auto" variant="outline">
-                {trainingPresent}/{training.length} allenamenti
+                {training?.present ?? 0}/{training?.total ?? 0} allenamenti
               </Badge>
             </div>
             <div className="divide-y">

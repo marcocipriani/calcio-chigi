@@ -22,7 +22,7 @@ import { fetchEventById, fetchTeamLogoByName, fetchRosterForEvent, fetchAttendan
 import { fetchInjuryPeriods, isInjuredOn, type InjuryPeriod } from '@/lib/injuries';
 import { romeDateKey } from '@/lib/season';
 import { useOnResume } from '@/lib/useOnResume';
-import { ageGroupAt, EVENT_TYPE_LABEL, isChigi, isMatchEvent, isU35At, opponentOf } from '@/lib/utils';
+import { EVENT_TYPE_LABEL, isChigi, isMatchEvent, isU35At, opponentOf } from '@/lib/utils';
 import { useAppSession } from '@/components/auth/AppSessionProvider';
 import { OfficialFormationPanel, type PublishedCallups } from '@/components/formations/OfficialFormationPanel';
 import { buildMatchMessage } from '@/lib/formations';
@@ -275,11 +275,12 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
 
       setRoster(prev => prev.map(p => p.id === myProfileId ? { ...p, status: null, vote_time: null, modified_by: null } : p));
 
-      const { error } = await supabase.from('attendance').delete().match({ event_id: id, profile_id: myProfileId });
+      // A voto chiuso la RLS filtra la riga: nessun errore, zero righe. Senza select sembrerebbe rimosso.
+      const { data, error } = await supabase.from('attendance').delete().match({ event_id: id, profile_id: myProfileId }).select('profile_id');
 
-      if (error) {
+      if (error || !data?.length) {
           setRoster(prevRoster);
-          toast.error("Errore rimozione voto.");
+          toast.error(error ? "Errore rimozione voto." : "Le disponibilità per questo evento sono chiuse.");
       } else {
           toast.info("Scelta rimossa");
       }
@@ -368,8 +369,11 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
   const spectatorPlayers = roster.filter(p => p.status === 'INFORTUNATO_PRESENTE');
   const absentPlayers = roster.filter(p => p.status === 'ASSENTE');
 
-  const countOver35 = presentPlayers.filter(p => ageGroupAt(p.data_nascita, eventDate) === 'OVER_35' && p.ruolo !== 'PORTIERE').length;
-  const countU35 = presentPlayers.filter(p => isU35At(p.data_nascita, eventDate) && p.ruolo !== 'PORTIERE').length;
+  // Staff: ruolo è la funzione (mai PORTIERE), senza filtro finirebbe tra Over/Under.
+  const outfieldPresent = presentPlayers.filter(p => !p.is_staff && p.ruolo !== 'PORTIERE');
+  const countU35 = outfieldPresent.filter(p => isU35At(p.data_nascita, eventDate)).length;
+  // Senza data di nascita non è U35 (come la quota in formazione): conta tra gli Over, i totali tornano.
+  const countOver35 = outfieldPresent.length - countU35;
   const countGoalies = presentPlayers.filter(p => p.ruolo === 'PORTIERE').length;
   const countSpectators = spectatorPlayers.length;
   const countAbsents = absentPlayers.length;

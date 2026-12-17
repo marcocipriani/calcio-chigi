@@ -107,9 +107,10 @@ I dati del campionato vengono importati automaticamente da [Enjore](https://asic
 - **Formazione interattiva**: campo con **drag & drop** ([dnd-kit](https://dndkit.com/)), moduli 4-4-2 / 4-3-3 / 3-5-2 / 4-2-3-1, capitano/vice, colore maglia, controllo quota U35 in campo e totale.
 - **Export distinta ufficiale** in **Excel** ([ExcelJS](https://github.com/exceljs/exceljs)) precompilata dal template, ed export **PNG** della formazione ([html-to-image](https://github.com/bubkoo/html-to-image)).
 - **Convocazioni WhatsApp**: messaggio generato automaticamente (ritrovo, divisa, elenco convocati diviso Under/Over/Portieri).
-- **Check-in ufficiale** dalla pagina evento: switch sulla singola riga o
-  switch di gruppo sulle righe selezionate, accanto alla disponibilità
-  dichiarata dal giocatore.
+- **Disponibilità e check-in per conto dei giocatori** dalla pagina evento:
+  l'interruttore Disponibilità/Check-in sceglie cosa impostare, sulla singola
+  riga o in blocco sulle righe selezionate; la rosa è a righe compatte con i
+  conteggi degli allenamenti nella testata.
 - **Archiviazione della rosa**: la persona archiviata esce da pagine
   pubbliche, formazioni e check-in ma resta in gestione, in un elenco
   separato, con tutto lo storico.
@@ -137,7 +138,7 @@ I dati del campionato vengono importati automaticamente da [Enjore](https://asic
 | Icone / Toast | [Lucide](https://lucide.dev/) · [Sonner](https://sonner.emilkowal.ski/) · tema chiaro/scuro ([next-themes](https://github.com/pacocoursey/next-themes)) |
 | Utility | [date-fns](https://date-fns.org/) · [dnd-kit](https://dndkit.com/) · [ExcelJS](https://github.com/exceljs/exceljs) · [html-to-image](https://github.com/bubkoo/html-to-image) |
 | Deploy | [Vercel](https://vercel.com/) |
-| Runtime | Node.js ≥ 20 |
+| Runtime | Node.js 24 (come Vercel e la CI) |
 
 ## 🧠 Dettagli tecnici
 

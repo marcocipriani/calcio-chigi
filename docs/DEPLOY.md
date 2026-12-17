@@ -2,10 +2,13 @@
 
 ## Prerequisiti
 
-- Supabase CLI autenticata e progetto collegato.
+- Supabase CLI v3 autenticata e progetto collegato. Dalla v3 i comandi senza
+  `--remote` agiscono sullo stack locale; fuori da un terminale interattivo
+  ogni modifica remota richiede anche `--yes`.
 - Vercel CLI autenticata oppure progetto collegato alla repository.
 - Backup recente del database remoto prima di applicare migrazioni distruttive.
-- Node.js 20+.
+- Node.js 24, la stessa versione di Vercel e della CI (Vitest 5 ed ESLint 10
+  non girano su Node 20).
 
 Non salvare service role, chiavi VAPID o segreti di dispatch nella repository.
 
@@ -60,7 +63,7 @@ Generare anche un segreto casuale separato per il dispatcher. Impostare i
 segreti Edge:
 
 ```bash
-npx supabase secrets set \
+npx supabase secrets set --remote \
   NOTIFICATION_DISPATCH_SECRET='<dispatch-secret>' \
   VAPID_PUBLIC_KEY='<vapid-public>' \
   VAPID_PRIVATE_KEY='<vapid-private>' \

@@ -551,7 +551,7 @@ test("calendario pubblico desktop esteso", async ({ page }, testInfo) => {
   await expect(page.getByRole("heading", { name: "Prossimi impegni" })).toBeVisible()
   const calendar = page.locator('[data-calendar-layout="desktop"]')
   const match = calendar.getByRole("link", {
-    name: /Partita contro PSICOLOGOL, 30 luglio 2026, 21:15/i,
+    name: /Partita contro PSICOLOGOL.*21:15 · Vigor Perconti.*30 luglio 2026/i,
   })
   await expect(match).toBeVisible()
   await expect(match).toHaveClass(/bg-blue-50/)

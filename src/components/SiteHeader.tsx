@@ -87,8 +87,9 @@ export function SiteHeader() {
             />
           </Button>
 
+          {/* Nome da testo sr-only, non aria-label: le iniziali visibili devono
+              stare nel nome accessibile (WCAG 2.5.3, axe label-content-name-mismatch). */}
           <Link
-            aria-label={displayName}
             className="flex size-11 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             href={profileLink}
           >
@@ -102,11 +103,12 @@ export function SiteHeader() {
                 )}
               >
                 <AvatarImage
-                  alt={displayName}
+                  alt=""
                   className="object-cover"
                   src={profile.avatar_url ?? undefined}
                 />
                 <AvatarFallback
+                  aria-hidden="true"
                   className={cn(
                     "text-xs font-bold",
                     isManager
@@ -130,6 +132,7 @@ export function SiteHeader() {
                 <UserCircle aria-hidden="true" className="size-7" />
               </span>
             )}
+            <span className="sr-only">{displayName}</span>
           </Link>
         </div>
       </div>

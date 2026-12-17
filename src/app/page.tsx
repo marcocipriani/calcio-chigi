@@ -427,14 +427,10 @@ export default function Home() {
                                       {dayEvents.map((event) => {
                                           const isMatch = isMatchEvent(event.tipo);
                                           const opponentLogo = isMatch ? getLogo(event.avversario) : null;
-                                          const accessibleLabel = `${event.cancellato ? 'Annullato: ' : ''}${
-                                              isMatch ? `${EVENT_TYPE_LABEL[event.tipo]} contro ${event.avversario ?? 'avversario'}` : 'Allenamento'
-                                          }, ${format(new Date(event.data_ora!), 'd MMMM yyyy, HH:mm', { locale: it })}`;
                                           return (
                                               <Link
                                                   key={event.id}
                                                   href={`/evento/${event.id}`}
-                                                  aria-label={accessibleLabel}
                                                   data-calendar-event
                                                   data-event-type={event.tipo}
                                                   className={`group grid h-[30px] min-w-0 grid-cols-[24px_minmax(0,1fr)] items-center gap-1.5 rounded-md border px-1.5 py-0.5 transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
@@ -462,12 +458,20 @@ export default function Home() {
                                                           <Dumbbell className="size-4 text-orange-600" aria-hidden="true" />
                                                       )}
                                                   </span>
+                                                  {/* Nome = testo visibile + parti sr-only, niente aria-label (WCAG 2.5.3). */}
                                                   <span className="min-w-0">
+                                                      <span className="sr-only">
+                                                          {event.cancellato ? 'Annullato: ' : ''}
+                                                          {isMatch ? `${EVENT_TYPE_LABEL[event.tipo]} contro ` : ''}
+                                                      </span>
                                                       <span className="block truncate text-[10px] font-black leading-tight">
                                                           {isMatch ? event.avversario || 'Avversario da definire' : 'Allenamento'}
                                                       </span>
                                                       <span className="block truncate text-[10px] font-semibold leading-tight opacity-80">
                                                           {format(new Date(event.data_ora!), 'HH:mm')} · {event.luogo || 'Luogo da definire'}
+                                                      </span>
+                                                      <span className="sr-only">
+                                                          , {format(new Date(event.data_ora!), 'd MMMM yyyy', { locale: it })}
                                                       </span>
                                                   </span>
                                               </Link>

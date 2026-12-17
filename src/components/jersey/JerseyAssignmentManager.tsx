@@ -205,8 +205,11 @@ export function JerseyAssignmentManager() {
 
   // Si parte dalla bozza pubblicata; chi non c'è ancora riceve la proposta.
   // Ai ricaricamenti le modifiche a mano restano: si rigenera a richiesta.
-  useEffect(() => {
-    if (!data) return
+  // Allineato in render (non in un effect) così non passa mai un frame con i
+  // numeri vuoti; players e proposal derivano solo da data.
+  const [syncedData, setSyncedData] = useState<ManagerData | null>(null)
+  if (data && data !== syncedData) {
+    setSyncedData(data)
     setAssignment((current) =>
       Object.fromEntries(
         players.map(({ membershipId }) => [
@@ -219,7 +222,7 @@ export function JerseyAssignmentManager() {
         ]),
       ),
     )
-  }, [data, players, proposal])
+  }
 
   if (sessionLoading || (isManager && !data && !error)) {
     return (

@@ -2,6 +2,12 @@ const CACHE_NAME = "real-chigi-cache-v8";
 // Immagini viste in navigazione (loghi Enjore, ecc.): cache a parte, con un tetto.
 const IMAGE_CACHE = "real-chigi-images-v1";
 const IMAGE_CACHE_MAX = 150;
+// Offline in campo: le pagine aperte con la rete si riaprono senza; le letture
+// Supabase le salva l'app (service-status.ts) in DATA_CACHE, qui solo preservata.
+const PAGES_CACHE = "real-chigi-pages-v1";
+const PAGES_CACHE_MAX = 50;
+const DATA_CACHE = "supabase-data-v1";
+const OFFLINE_PAGE = "/offline";
 
 const STATIC_ASSETS = [
   "/manifest.json",
@@ -19,7 +25,11 @@ const STATIC_ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS))
+    Promise.all([
+      caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS)),
+      // Senza pagina offline il SW funziona lo stesso: non deve bloccare l'install.
+      caches.open(PAGES_CACHE).then((cache) => cache.add(OFFLINE_PAGE)).catch(() => {}),
+    ])
   );
   self.skipWaiting();
 });
@@ -27,7 +37,11 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== IMAGE_CACHE).map((k) => caches.delete(k)))
+      Promise.all(
+        keys
+          .filter((k) => ![CACHE_NAME, IMAGE_CACHE, PAGES_CACHE, DATA_CACHE].includes(k))
+          .map((k) => caches.delete(k))
+      )
     )
   );
   self.clients.claim();
@@ -69,7 +83,36 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Network-first for everything else (pages, _next/static chunks)
+  // Pagine: network-first; senza rete la copia salvata, altrimenti /offline.
+  // La chiave è il solo path. Un redirect (es. al login) non si salva: offline
+  // riaprirebbe la pagina sbagliata.
+  if (event.request.mode === "navigate") {
+    const pageKey = url.origin + url.pathname;
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          if (response.status === 200 && !response.redirected) {
+            const clone = response.clone();
+            caches.open(PAGES_CACHE).then(async (cache) => {
+              await cache.put(pageKey, clone);
+              await trimCache(cache, PAGES_CACHE_MAX);
+            });
+          }
+          return response;
+        })
+        .catch(async () => {
+          const cache = await caches.open(PAGES_CACHE);
+          return (
+            (await cache.match(pageKey)) ??
+            (await cache.match(OFFLINE_PAGE)) ??
+            new Response("Offline", { status: 503 })
+          );
+        })
+    );
+    return;
+  }
+
+  // Network-first for everything else (RSC, _next/static chunks)
   event.respondWith(
     fetch(event.request)
       .then((response) => {

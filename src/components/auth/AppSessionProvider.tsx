@@ -10,9 +10,10 @@ import {
   useState,
   type ReactNode,
 } from "react"
-import type { SupabaseClient, User } from "@supabase/supabase-js"
+import { isAuthRetryableFetchError, type SupabaseClient, type User } from "@supabase/supabase-js"
 
 import { setErrorDetailsVisible } from "@/lib/errors"
+import { clearOfflineData } from "@/lib/service-status"
 import { supabaseBrowser } from "@/lib/supabaseBrowser"
 
 export type AssociationStatus = "NONE" | "REQUESTED" | "ACTIVE"
@@ -83,6 +84,36 @@ const anonymousSession: Omit<AppSessionValue, "refresh"> = {
 
 const AppSessionContext = createContext<AppSessionValue | null>(null)
 
+// Offline in campo il token scaduto non si rinnova e getUser() fallisce: si
+// riparte dall'ultima sessione idratata, salvata sul telefono.
+const OFFLINE_SESSION_KEY = "offline-session"
+
+function saveOfflineSession(session: Omit<AppSessionValue, "refresh">) {
+  try {
+    window.localStorage.setItem(OFFLINE_SESSION_KEY, JSON.stringify(session))
+  } catch {
+    // Senza storage offline si resta sulla parte pubblica.
+  }
+}
+
+function readOfflineSession(): Omit<AppSessionValue, "refresh"> | null {
+  try {
+    const stored = window.localStorage.getItem(OFFLINE_SESSION_KEY)
+    return stored ? { ...JSON.parse(stored), loading: false } : null
+  } catch {
+    return null
+  }
+}
+
+function forgetOfflineSession() {
+  try {
+    window.localStorage.removeItem(OFFLINE_SESSION_KEY)
+  } catch {
+    // Vedi sopra.
+  }
+  void clearOfflineData()
+}
+
 export function AppSessionProvider({
   children,
   client = supabaseBrowser,
@@ -120,7 +151,7 @@ export function AppSessionProvider({
       const profile = context.profile ?? null
       const associationStatus = context.associationStatus ?? "NONE"
 
-      setState({
+      const next = {
         user,
         profile,
         membership: context.membership ?? null,
@@ -136,7 +167,9 @@ export function AppSessionProvider({
         isAssociated:
           associationStatus === "ACTIVE" && context.membership?.status !== "NO",
         loading: false,
-      })
+      }
+      setState(next)
+      saveOfflineSession(next)
     },
     [client],
   )
@@ -151,13 +184,17 @@ export function AppSessionProvider({
   useEffect(() => {
     let active = true
 
-    void client.auth.getUser().then(({ data }) => {
-      if (active) void hydrate(data.user)
+    void client.auth.getUser().then(({ data, error }) => {
+      if (!active) return
+      const offlineSession = !data.user && isAuthRetryableFetchError(error) ? readOfflineSession() : null
+      if (offlineSession) setState(offlineSession)
+      else void hydrate(data.user)
     })
 
     const {
       data: { subscription },
     } = client.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT") forgetOfflineSession()
       // La sessione iniziale l'ha già idratata getUser(): niente seconda RPC.
       if (active && event !== "INITIAL_SESSION") void hydrate(session?.user ?? null)
     })

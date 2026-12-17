@@ -1,5 +1,6 @@
 import { act, render, screen, waitFor } from "@testing-library/react"
 import type { ReactNode } from "react"
+import { AuthRetryableFetchError } from "@supabase/supabase-js"
 import { describe, expect, it, vi } from "vitest"
 
 import {
@@ -46,6 +47,33 @@ function wrapper(client: ReturnType<typeof fakeClient>, children: ReactNode) {
 }
 
 describe("AppSessionProvider", () => {
+  it("offline restores the last hydrated session instead of going public", async () => {
+    window.localStorage.clear()
+    const online = fakeClient({
+      user: { id: "user-1" },
+      context: {
+        profile: { id: "profile-1", nome: "Marco", cognome: "Manager", is_manager: true },
+        associationStatus: "ACTIVE",
+        membership: { id: "membership-1", status: "YES" },
+      },
+    })
+    const first = render(wrapper(online, <Probe />))
+    await waitFor(() => expect(screen.getByTestId("manager")).toHaveTextContent("true"))
+    first.unmount()
+
+    const offline = fakeClient({})
+    offline.auth.getUser.mockResolvedValue({
+      data: { user: null },
+      error: new AuthRetryableFetchError("Failed to fetch", 0),
+    })
+    render(wrapper(offline, <Probe />))
+
+    await waitFor(() => expect(screen.getByTestId("manager")).toHaveTextContent("true"))
+    expect(screen.getByTestId("status")).toHaveTextContent("ACTIVE")
+    expect(offline.rpc).not.toHaveBeenCalled()
+    window.localStorage.clear()
+  })
+
   it("resolves anonymous users without an RPC", async () => {
     const client = fakeClient({})
     render(wrapper(client, <Probe />))

@@ -1,13 +1,33 @@
 "use client"
 
-import { useSyncExternalStore } from "react"
-import { TriangleAlert, X } from "lucide-react"
+import { useEffect, useSyncExternalStore } from "react"
+import { TriangleAlert, WifiOff, X } from "lucide-react"
 
 import { SERVICE_UNAVAILABLE } from "@/lib/errors"
-import { dismissOutage, hasOutage, subscribeOutage } from "@/lib/service-status"
+import { dismissOutage, hasOutage, isOffline, subscribeOutage } from "@/lib/service-status"
 
 export function ServiceStatusBanner() {
   const outage = useSyncExternalStore(subscribeOutage, hasOutage, () => false)
+  const offline = useSyncExternalStore(subscribeOutage, isOffline, () => false)
+
+  // Il service worker salva le pagine per l'offline: registrato a ogni avvio,
+  // non solo quando si attivano le push. Stesso file, nessun doppione.
+  useEffect(() => {
+    void navigator.serviceWorker?.register("/sw.js").catch(() => {})
+  }, [])
+
+  // Offline: si vedono le ultime letture salvate; sparisce da solo col ritorno della rete.
+  if (offline) {
+    return (
+      <div
+        className="fixed inset-x-0 top-16 z-40 flex items-start gap-2 border-b border-sky-300 bg-sky-50 px-4 py-2 text-sm text-sky-950 dark:border-sky-800 dark:bg-sky-950 dark:text-sky-50"
+        role="status"
+      >
+        <WifiOff aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+        <p className="flex-1">Sei offline: vedi i dati dell’ultimo collegamento.</p>
+      </div>
+    )
+  }
   if (!outage) return null
 
   return (

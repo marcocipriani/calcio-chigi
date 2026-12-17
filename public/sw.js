@@ -63,7 +63,11 @@ self.addEventListener("fetch", (event) => {
 
   // Cache-first for static assets (le voci precaricate hanno il ?v= nel path)
   const isPrecached = STATIC_ASSETS.includes(url.pathname + url.search);
-  if (isPrecached || url.pathname.match(/\.(png|jpg|jpeg|svg|ico|webp|woff2?)$/)) {
+  const isImage = /\.(png|jpg|jpeg|svg|ico|webp|woff2?)$/.test(url.pathname);
+  // Altri domini (Supabase anche in locale su 127.0.0.1): passano diretti. Una
+  // risposta 503 inventata qui sembrerebbe un disservizio, non la rete assente.
+  if (url.origin !== self.location.origin && !isImage) return;
+  if (isPrecached || isImage) {
     event.respondWith(
       caches.match(event.request).then((cached) => {
         if (cached) return cached;

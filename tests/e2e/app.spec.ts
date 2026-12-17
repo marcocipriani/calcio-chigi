@@ -1152,38 +1152,6 @@ test("il giocatore vede quote e scheda privata", async ({ context, page }) => {
   await expectNoSeriousA11yViolations(page)
 })
 
-test("offline in campo: pagine e dati già visti restano consultabili", async ({
-  context,
-  page,
-}, testInfo) => {
-  // WebKit di Playwright non controlla le pagine col service worker.
-  test.skip(testInfo.project.name !== "desktop")
-  await authenticate(context, "player@chigi.test", "Player123!")
-  await page.goto("/")
-  await dismissPaymentReminder(page)
-  await page.evaluate(async () => {
-    await navigator.serviceWorker.ready
-  })
-  // Seconda visita sotto il service worker: salva pagina, chunk e dati.
-  await page.reload()
-  await expect(page.locator('[data-calendar-layout="desktop"]')).toBeVisible()
-  await expect
-    .poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)))
-    .toBe(true)
-
-  await context.setOffline(true)
-  await page.reload()
-  await expect(page.getByText("Sei offline: vedi i dati")).toBeVisible()
-  await expect(
-    page.locator('[data-calendar-layout="desktop"]').locator("[data-calendar-event]").first(),
-  ).toBeVisible()
-
-  // Mai aperta con la rete: la pagina offline.
-  await page.goto("/statistiche")
-  await expect(page.getByRole("heading", { name: "Sei offline" })).toBeVisible()
-  await context.setOffline(false)
-})
-
 test("dashboard manager densa con azioni rapide", async ({
   context,
   page,

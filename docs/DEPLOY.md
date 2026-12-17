@@ -2,7 +2,9 @@
 
 ## Prerequisiti
 
-- Supabase CLI v3 autenticata e progetto collegato. Dalla v3 i comandi senza
+- Supabase CLI v3, installata dal progetto (`npm install`, devDependency
+  `supabase`: `npx supabase` usa quella e la CI la stessa versione),
+  autenticata e con il progetto collegato. Dalla v3 i comandi senza
   `--remote` agiscono sullo stack locale; fuori da un terminale interattivo
   ogni modifica remota richiede anche `--yes`.
 - Vercel CLI autenticata oppure progetto collegato alla repository.

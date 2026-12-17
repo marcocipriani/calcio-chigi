@@ -39,9 +39,9 @@ done
 ## 2. Migrazioni Supabase
 
 ```bash
-npx supabase link --project-ref <project-ref>
-npx supabase db push --dry-run
-npx supabase db push
+npx supabase link <project-ref>
+npx supabase db push --remote --dry-run
+npx supabase db push --remote
 ```
 
 Controllare che la migration
@@ -66,8 +66,8 @@ npx supabase secrets set \
   VAPID_PRIVATE_KEY='<vapid-private>' \
   VAPID_SUBJECT='mailto:<email-operativa>'
 
-npx supabase functions deploy account-association --use-api
-npx supabase functions deploy notification-dispatch --use-api --no-verify-jwt
+npx supabase functions deploy account-association --remote --use-api
+npx supabase functions deploy notification-dispatch --remote --use-api --no-verify-jwt
 ```
 
 `SUPABASE_URL`, `SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY` sono forniti

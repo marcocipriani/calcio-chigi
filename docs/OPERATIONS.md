@@ -91,12 +91,12 @@ env_ref="$(
   '
 )"
 test "$linked_ref" = "$env_ref"
-npx supabase migration list --linked
+npx supabase migration list --remote
 backup_path="/tmp/calcio-chigi-pre-enjore-2025-2026.sql"
-npx supabase db dump --linked --data-only -f "$backup_path"
+npx supabase db dump --remote --data-only -f "$backup_path"
 test -s "$backup_path"
 shasum -a 256 "$backup_path" > "${backup_path}.sha256"
-npx supabase db push --linked --dry-run
+npx supabase db push --remote --dry-run
 npm run import:enjore-history -- --dry-run
 ```
 
@@ -314,7 +314,7 @@ Gli endpoint scaduti con risposta 404/410 vengono rimossi automaticamente.
 Eseguire periodicamente:
 
 ```bash
-npx supabase db advisors --linked --type security
+npx supabase db advisors --remote --type security
 ```
 
 Le RPC esposte sono concesse esplicitamente ai soli ruoli necessari; le
@@ -349,7 +349,7 @@ Prima di migrazioni o import:
 
 ```bash
 backup_path="/tmp/calcio-chigi-data.sql"
-npx supabase db dump --linked --data-only -f "$backup_path"
+npx supabase db dump --remote --data-only -f "$backup_path"
 test -s "$backup_path"
 shasum -a 256 "$backup_path" > "${backup_path}.sha256"
 ```

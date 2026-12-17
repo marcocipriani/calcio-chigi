@@ -12,5 +12,5 @@ l’applicazione:
 La sorgente dello schema è `supabase/migrations/`. Per uno schema leggibile:
 
 ```bash
-npx supabase db dump --local -f /tmp/calcio-chigi-schema.sql
+npx supabase db dump -f /tmp/calcio-chigi-schema.sql
 ```

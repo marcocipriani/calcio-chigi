@@ -1,5 +1,5 @@
-import { createClient } from "npm:@supabase/supabase-js@2.110.8"
-import webPush from "npm:web-push@3.6.7"
+import { createClient } from "npm:@supabase/supabase-js@2.120.1"
+import * as webPush from "npm:web-push@4.0.0"
 
 type OutboxItem = {
   outbox_id: string

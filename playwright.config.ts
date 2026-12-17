@@ -52,6 +52,9 @@ export default defineConfig({
     timezoneId: "Europe/Rome",
     screenshot: "only-on-failure",
     trace: "retain-on-failure",
+    // Il service worker scarica da sé immagini e pagine, fuori da page.route:
+    // i test lo bloccano. L'offline si verifica a mano sulla build di produzione.
+    serviceWorkers: "block",
   },
   webServer: {
     command: "npm run dev -- --hostname 127.0.0.1 --port 3100",

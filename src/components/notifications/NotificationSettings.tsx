@@ -26,6 +26,7 @@ const GROUPS: { title: string; managerOnly?: boolean; items: { type: string; lab
   {
     title: "Squadra",
     items: [
+      { type: "AVAILABILITY_REMINDER", label: "Promemoria disponibilità (24 ore prima)" },
       { type: "CHIGIO_DORO_OPEN", label: "Chigio d’Oro aperto" },
       { type: "CHIGIO_DORO_CLOSED", label: "Chigio d’Oro: chi ha vinto" },
       { type: "JERSEY_NUMBERS", label: "Numeri di maglia" },

@@ -16,11 +16,11 @@ _Calendario, squadra, torneo e gestione stagionale_
 [![PWA](https://img.shields.io/badge/PWA-ready-5A0FC8?style=for-the-badge&logo=pwa&logoColor=white)](#-progressive-web-app)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](./LICENSE)
 [![GitHub](https://img.shields.io/badge/GitHub-repository-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/marcocipriani/calcio-chigi)
-[![Versione](https://img.shields.io/badge/versione-2.14.1-orange?style=for-the-badge)](https://github.com/marcocipriani/calcio-chigi)
+[![Versione](https://img.shields.io/badge/versione-2.15.0-orange?style=for-the-badge)](https://github.com/marcocipriani/calcio-chigi)
 
 **[🌐 Apri la demo →](https://calcio-chigi.vercel.app/)** · **[💻 Repository →](https://github.com/marcocipriani/calcio-chigi)**
 
-<sub>📅 Ultimo aggiornamento: <b>17 dicembre 2026</b> · versione <b>v2.14.1</b></sub>
+<sub>📅 Ultimo aggiornamento: <b>17 dicembre 2026</b> · versione <b>v2.15.0</b></sub>
 
 </div>
 
@@ -53,6 +53,11 @@ I dati del campionato vengono importati automaticamente da [Enjore](https://asic
 
 ### 👤 Giocatori
 
+- **Promemoria disponibilità**: 24 ore prima di partite e allenamenti una
+  push a chi non ha ancora risposto; si spegne dalle impostazioni notifiche.
+- **Offline in campo**: calendario, eventi e formazioni già aperti restano
+  consultabili senza rete, con un avviso; le pagine mai aperte mostrano una
+  pagina offline.
 - **Diretta della partita**: minuto, risultato e cronaca di goal e cartellini
   nella pagina evento e in home, aggiornati in tempo reale, con push opzionale
   sui goal.

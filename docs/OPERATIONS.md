@@ -309,6 +309,37 @@ Se la coda cresce:
 
 Gli endpoint scaduti con risposta 404/410 vengono rimossi automaticamente.
 
+### Promemoria disponibilità
+
+Ogni 15 minuti il job `availability-reminder` esegue
+`private.availability_reminder_tick()`: per ogni partita, amichevole o
+allenamento non annullato che inizia tra 1 e 24 ore scrive una volta sola
+(`AVAILABILITY_REMINDER`, chiave `availability-reminder:<evento>`) a chi è in
+rosa per l'evento e non ha ancora risposto. Chi lo spegne nelle impostazioni
+notifiche non lo riceve. Per verificare:
+
+```sql
+select jobname, schedule, active from cron.job where jobname = 'availability-reminder';
+
+select n.created_at, n.body, count(r.user_id) as destinatari
+from notifications n
+left join notification_recipients r on r.notification_id = n.id
+where n.type = 'AVAILABILITY_REMINDER'
+group by n.id
+order by n.created_at desc
+limit 10;
+```
+
+## Offline
+
+Il service worker (`public/sw.js`, registrato a ogni avvio) salva le pagine
+aperte con la rete e la pagina `/offline`; l'app salva le letture Supabase
+(GET su `/rest/v1` e le RPC di sola lettura elencate in
+`src/lib/service-status.ts`) nella cache `supabase-data-v1` e, senza rete, le
+mostra con l'avviso "Sei offline". Le scritture non vengono mai simulate:
+falliscono, tranne i tocchi della modalità partita che restano in coda.
+All'uscita dall'account la cache dei dati e la sessione salvata si cancellano.
+
 ## Controlli di sicurezza Supabase
 
 Eseguire periodicamente:

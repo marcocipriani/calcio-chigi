@@ -1,6 +1,6 @@
 # Roadmap
 
-Aggiornata il 17 dicembre 2026 (v2.14.1).
+Aggiornata il 17 dicembre 2026 (v2.15.0).
 
 ## 1. Rilasciato da ottobre
 
@@ -26,6 +26,9 @@ Aggiornata il 17 dicembre 2026 (v2.14.1).
   ESLint 10, Vitest 5, TypeScript 6, Supabase CLI v3, Actions v7, Edge
   Functions con supabase-js 2.120 e web-push 4); fix su presenze, Finale della
   modalità partita, proposta maglie e nomi accessibili (WCAG 2.5.3).
+- **v2.15**: promemoria disponibilità 24 ore prima (job `availability-reminder`
+  ogni 15', spegnibile); offline in campo: pagine e letture già viste restano
+  consultabili senza rete, pagina `/offline` per le altre.
 
 La review del 23 ottobre (header di sicurezza, CI con pgTAP, errori visibili
 invece di liste vuote, caricamento pigro di ExcelJS, RLS con
@@ -36,10 +39,6 @@ stati spezzati: il più grande, `ManagementDashboard`, ne ha 943.
 
 Nessuna di queste voci è ancora iniziata.
 
-- **Promemoria disponibilità**: push a chi non ha risposto, 48 e 24 ore prima
-  di partite e allenamenti, con un job `pg_cron` sull'outbox esistente (oggi
-  girano solo `dispatch-team-notifications`, `chigio-doro-tick`,
-  `chigio-madama-open` e `purge-trashed-profiles`).
 - **Promemoria scadenze**: certificato medico in scadenza (a 30 e a 7 giorni) e
   quote aperte (settimanale), via push con collegamento a `/profilo`. Il
   promemoria quote oggi è solo un dialog in app, una volta al giorno.
@@ -52,8 +51,9 @@ Nessuna di queste voci è ancora iniziata.
 - **Calendario ICS**: feed `webcal://` personale da una route
   `app/calendario.ics/route.ts`, che si sincronizza con Google e Apple
   Calendar.
-- **Offline in campo**: pagina offline e cache di calendario, prossimo evento e
-  formazione pubblicata; usa la stessa coda della modalità partita.
+- **Offline, seconda parte**: pre-caricare il prossimo evento anche se non è
+  mai stato aperto; check-in del manager in coda senza rete, come i tocchi
+  della modalità partita.
 - **Tesoreria**: riepilogo dei contanti per destinatario, saldo per stagione,
   export Excel di quote e versamenti.
 - **Monitoraggio errori**: Sentry o log su tabella per gli errori client e i
